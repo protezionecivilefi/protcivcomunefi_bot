@@ -13,6 +13,13 @@
 // Stato/serie storica su Supabase: em_letture, em_stato, em_pc_stato (come prima).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { type Alert, makeAlert, type Severity, SITO } from "./core.ts";
+import type { Channel } from "./channel.ts";
+import { dispatch } from "./dispatch.ts";
+import { TelegramChannel } from "./channels/telegram.ts";
+import { WebPushChannel } from "./channels/webpush.ts";
+import { MastodonChannel } from "./channels/mastodon.ts";
+import { BlueskyChannel } from "./channels/bluesky.ts";
 
 // ===========================================================================
 // CONFIG
@@ -207,53 +214,72 @@ function trend(rateo: number | null): string {
 function fmtM(v: number | null): string {
   return v !== null ? `${v.toFixed(2)} m` : "n.d.";
 }
-function azioni(codice: string, stato: string): string {
+function azioniPlain(codice: string, stato: string): string {
   const pc = puntiCritici(codice);
   const righe: string[] = [];
   if (stato === "soglia2" && pc.azioni_soglia2) righe.push(pc.azioni_soglia2);
   else if (stato === "soglia1" && pc.azioni_soglia1) righe.push(pc.azioni_soglia1);
-  for (const p of pc.punti ?? []) righe.push(`• <b>${p.nome}</b>: ${p.azione}`);
+  for (const p of pc.punti ?? []) righe.push(`• ${p.nome}: ${p.azione}`);
   return righe.join("\n");
 }
-function msgAllerta(l: Lettura, stato: string): string {
+// --- Builder di Alert CANONICI per il motore SIR (testo neutro) ---
+function alertAllerta(cfg: Ctx, l: Lettura, stato: string): Alert {
   const pc = puntiCritici(l.codice);
   const et = pc.etichetta ?? `${l.fiume} - ${l.nome}`;
-  const sig = pc[`${stato}_significato`] ?? stato;
+  const sig = String(pc[`${stato}_significato`] ?? stato);
   const soglia = stato === "soglia2" ? l.soglia2_m : l.soglia1_m;
   const sogliaS = soglia !== null ? `${soglia.toFixed(2)} m` : "?";
-  const az = azioni(l.codice, stato);
-  return (
-    `${EMOJI[stato]} <b>ALLERTA ${String(sig).toUpperCase()}</b> — ${et}\n` +
-    `Livello <b>${fmtM(l.livello_m)}</b> (soglia ${sig} ${sogliaS}), ${trend(l.ratei[0])}.\n` +
-    (az ? `\n${az}\n` : "") +
-    `\n🕒 aggiornato ${l.timestamp}\n${DISCLAIMER}\n\n${FONTE_SIR}`
-  );
+  const az = azioniPlain(l.codice, stato);
+  const corpo = `Livello ${fmtM(l.livello_m)} (soglia ${sig} ${sogliaS}), ${trend(l.ratei[0])}.`
+    + (az ? `\n${az}` : "") + `\n🕒 aggiornato ${l.timestamp}`;
+  return makeAlert({
+    id: `sir-${l.codice}-${stato}-${l.timestamp}`.replace(/\s+/g, "_"),
+    severity: stato === "soglia2" ? "critico" : "allerta",
+    source: "sir_idro",
+    station_code: l.codice, river: l.fiume, location: et,
+    level_m: l.livello_m, thresholds: { guardia: l.soglia1_m, allarme: l.soglia2_m },
+    rate_cm_h: l.ratei[0] != null ? Math.round(l.ratei[0] * 100) : null,
+    ts_data: l.timestamp, emoji: EMOJI[stato],
+    title: `Allerta ${sig.toUpperCase()} — ${et}`,
+    body_short: `${et}: ${fmtM(l.livello_m)} (soglia ${sig} ${sogliaS}), ${trend(l.ratei[0])}`,
+    body_long: corpo,
+    source_label: sourceLabel(cfg, "sir_idro", l.timestamp), link: SIR_IDRO_URL, disclaimer: true,
+  });
 }
-function msgRapido(l: Lettura): string {
+function alertRapido(cfg: Ctx, l: Lettura): Alert {
   const pc = puntiCritici(l.codice);
   const et = pc.etichetta ?? `${l.fiume} - ${l.nome}`;
   const r = l.ratei[0]!;
-  return (
-    `⚡ <b>SALITA RAPIDA</b> — ${et}\n` +
-    `Livello ancora sotto soglia (${fmtM(l.livello_m)}) ma sta salendo in fretta ` +
-    `(${r >= 0 ? "+" : ""}${r.toFixed(2)} m/intervallo). Tieni d'occhio.\n` +
-    `\n🕒 aggiornato ${l.timestamp}\n${DISCLAIMER}\n\n${FONTE_SIR}`
-  );
+  return makeAlert({
+    id: `sir-${l.codice}-rapido-${l.timestamp}`.replace(/\s+/g, "_"),
+    severity: "attenzione", source: "sir_idro",
+    station_code: l.codice, river: l.fiume, location: et, level_m: l.livello_m,
+    rate_cm_h: Math.round(r * 100), ts_data: l.timestamp, emoji: "⚡",
+    title: `Salita rapida — ${et}`,
+    body_short: `${et}: sotto soglia (${fmtM(l.livello_m)}) ma sale in fretta (${r >= 0 ? "+" : ""}${r.toFixed(2)} m/intervallo)`,
+    body_long: `Livello ancora sotto soglia (${fmtM(l.livello_m)}) ma sta salendo in fretta (${r >= 0 ? "+" : ""}${r.toFixed(2)} m/intervallo). Tieni d'occhio.\n🕒 aggiornato ${l.timestamp}`,
+    source_label: sourceLabel(cfg, "sir_idro", l.timestamp), link: SIR_IDRO_URL, disclaimer: true,
+  });
 }
-function msgRientro(l: Lettura): string {
+function alertRientro(cfg: Ctx, l: Lettura): Alert {
   const pc = puntiCritici(l.codice);
   const et = pc.etichetta ?? `${l.fiume} - ${l.nome}`;
-  return (
-    `🟢 <b>RIENTRO</b> — ${et}\n` +
-    `Livello tornato sotto soglia (${fmtM(l.livello_m)}). Situazione in normalizzazione.\n` +
-    `🕒 aggiornato ${l.timestamp}\n\n${FONTE_SIR}`
-  );
+  return makeAlert({
+    id: `sir-${l.codice}-rientro-${l.timestamp}`.replace(/\s+/g, "_"),
+    severity: "info", source: "sir_idro", silent: true,
+    station_code: l.codice, river: l.fiume, location: et, level_m: l.livello_m,
+    ts_data: l.timestamp, emoji: "🟢",
+    title: `Rientro — ${et}`,
+    body_short: `${et}: livello tornato sotto soglia (${fmtM(l.livello_m)})`,
+    body_long: `Livello tornato sotto soglia (${fmtM(l.livello_m)}). Situazione in normalizzazione.\n🕒 aggiornato ${l.timestamp}`,
+    source_label: sourceLabel(cfg, "sir_idro", l.timestamp), link: SIR_IDRO_URL,
+  });
 }
 
 interface StatoRow { codice: string; fiume: string; nome: string; ultimo_livello: number | null; ultimo_stato: string; rapido_attivo: boolean; aggiornato_il: string; }
 
-function valuta(letture: Lettura[], statoPrec: Record<string, any>): { messaggi: string[]; nuovoStato: StatoRow[] } {
-  const messaggi: string[] = [];
+function valuta(cfg: Ctx, letture: Lettura[], statoPrec: Record<string, any>): { alerts: Alert[]; nuovoStato: StatoRow[] } {
+  const alerts: Alert[] = [];
   const nuovoStato: StatoRow[] = [];
   const ora = new Date().toISOString();
   for (const l of letture) {
@@ -264,11 +290,11 @@ function valuta(letture: Lettura[], statoPrec: Record<string, any>): { messaggi:
     const rateo = l.ratei[0] ?? null;
     const rapido = rateo !== null && rateo >= RATEO_RAPIDO_M;
 
-    if (RANK[corr] > RANK[prevStato]) messaggi.push(msgAllerta(l, corr));
+    if (RANK[corr] > RANK[prevStato]) alerts.push(alertAllerta(cfg, l, corr));
     else if (RANK[corr] < RANK[prevStato] && corr === "calma") {
-      if (NOTIFICA_RIENTRO) messaggi.push(msgRientro(l));
+      if (NOTIFICA_RIENTRO) alerts.push(alertRientro(cfg, l));
     }
-    if (rapido && !prevRapido && corr === "calma") messaggi.push(msgRapido(l));
+    if (rapido && !prevRapido && corr === "calma") alerts.push(alertRapido(cfg, l));
 
     nuovoStato.push({
       codice: l.codice, fiume: l.fiume, nome: l.nome,
@@ -276,7 +302,7 @@ function valuta(letture: Lettura[], statoPrec: Record<string, any>): { messaggi:
       rapido_attivo: rapido, aggiornato_il: ora,
     });
   }
-  return { messaggi, nuovoStato };
+  return { alerts, nuovoStato };
 }
 function rigaLettureDb(letture: Lettura[]): any[] {
   return letture.map((l) => ({
@@ -362,8 +388,16 @@ async function pcHash(st: StatoPC): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-function pcMessaggio(st: StatoPC): string {
-  return `${pcEmoji(st.colore)} <b>Protezione Civile Prato</b>\n${st.testo}\n\n${FONTE_PC}`;
+function alertPc(cfg: Ctx, st: StatoPC, hash: string): Alert {
+  const c = st.colore.toLowerCase();
+  const sev: Severity = (c === "green" || c === "lime") ? "info" : (c === "red" || c === "darkred") ? "critico" : "allerta";
+  return makeAlert({
+    id: `pc-${hash}`, severity: sev, source: "pc_prato", silent: pcIsNormalita(st.colore),
+    emoji: pcEmoji(st.colore), title: "Protezione Civile Prato", location: "Prato",
+    body_short: st.testo.length > 180 ? st.testo.slice(0, 177) + "…" : st.testo,
+    body_long: st.testo,
+    source_label: sourceLabel(cfg, "pc_prato"), link: PC_URL,
+  });
 }
 
 // ===========================================================================
@@ -373,27 +407,28 @@ function nowRome(): string {
   const f = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   return f.format(new Date()).replace(",", "");
 }
-function costruisciBollettino(letture: Lettura[], extra = ""): string {
-  const righe = [`📋 <b>Bollettino fiumi Prato</b> — ${nowRome()}`, ""];
+function alertBollettino(cfg: Ctx, letture: Lettura[], extra = ""): Alert {
   letture.sort((a, b) => {
     if (a.fiume !== b.fiume) return a.fiume < b.fiume ? -1 : 1;
     return (meta(a.codice)?.ordine ?? 99) - (meta(b.codice)?.ordine ?? 99);
   });
-  for (const l of letture) {
+  const righe = letture.map((l) => {
     const st = statoDaLivello(l);
-    const pc = puntiCritici(l.codice);
-    const et = pc.etichetta ?? `${l.fiume} - ${l.nome}`;
-    righe.push(`${EMOJI[st]} <b>${et}</b>: ${fmtM(l.livello_m)} — ${trend(l.ratei[0])}`);
-  }
+    const et = puntiCritici(l.codice).etichetta ?? `${l.fiume} - ${l.nome}`;
+    return `${EMOJI[st]} ${et}: ${fmtM(l.livello_m)} — ${trend(l.ratei[0])}`;
+  });
   const inAllerta = letture.filter((l) => statoDaLivello(l) !== "calma");
-  righe.push("");
-  righe.push(inAllerta.length ? "⚠️ Alcune stazioni sono sopra soglia: vedi sopra." : "✅ Tutti i corsi d'acqua sotto le soglie di guardia.");
-  if (extra) { righe.push(""); righe.push("— <i>Previsioni e allerte</i> —"); righe.push(extra); }
-  righe.push("");
-  righe.push(DISCLAIMER);
-  righe.push("");
-  righe.push(FONTE_SIR);
-  return righe.join("\n");
+  const body = [
+    ...righe, "",
+    inAllerta.length ? "⚠️ Alcune stazioni sono sopra soglia: vedi sopra." : "✅ Tutti i corsi d'acqua sotto le soglie di guardia.",
+    ...(extra ? ["", "— Previsioni e allerte —", extra] : []),
+  ].join("\n");
+  return makeAlert({
+    id: `bollettino-${new Date().toISOString().slice(0, 10)}`, severity: "info", source: "bollettino", silent: true,
+    emoji: "📋", title: `Bollettino fiumi Prato — ${nowRome()}`,
+    body_short: inAllerta.length ? "Alcune stazioni sopra soglia" : "Tutti i fiumi sotto le soglie di guardia",
+    body_long: body, source_label: sourceLabel(cfg, "sir_idro"), disclaimer: true,
+  });
 }
 
 // ===========================================================================
@@ -440,22 +475,21 @@ function sismaTimeRome(tsUtc: string): string {
   const d = new Date(tsUtc.endsWith("Z") ? tsUtc : tsUtc + "Z");
   return new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(d).replace(",", "");
 }
-function sismaHeader(mag: number | null): string {
-  if (mag !== null && mag >= 4) return "🔴 <b>Terremoto forte vicino a Prato</b>";
-  if (mag !== null && mag >= 3) return "🟠 <b>Terremoto vicino a Prato</b>";
-  return "🟡 <b>Terremoto vicino a Prato</b>";
-}
-function sismaMessaggio(s: Sisma): string {
+function alertSisma(cfg: Ctx, s: Sisma): Alert {
+  const mag = s.mag ?? 0;
+  const sev: Severity = mag >= 4 ? "critico" : mag >= 3 ? "allerta" : "attenzione";
+  const emoji = mag >= 4 ? "🔴" : mag >= 3 ? "🟠" : "🟡";
   const magS = s.mag !== null ? `${s.mag_type ?? "M"} ${s.mag.toFixed(1)}` : "magnitudo n.d.";
-  const prof = s.profondita_km !== null ? `Profondità: ${s.profondita_km.toFixed(0)} km\n` : "";
-  return (
-    `${sismaHeader(s.mag)}\n` +
-    `Magnitudo <b>${magS}</b> — ${s.distanza_km.toFixed(0)} km da Prato\n` +
-    `📍 ${s.luogo ?? "località n.d."}\n` +
-    `🕒 ${sismaTimeRome(s.ts)} (ora italiana)\n` +
-    prof +
-    `\n🔗 Fonte: INGV\nhttps://terremoti.ingv.it/event/${s.event_id}`
-  );
+  const prof = s.profondita_km !== null ? `\nProfondità: ${s.profondita_km.toFixed(0)} km` : "";
+  return makeAlert({
+    id: `sismi-${s.event_id}`, severity: sev, source: "ingv",
+    location: s.luogo ?? "n.d.", ts_data: sismaTimeRome(s.ts), emoji,
+    title: mag >= 4 ? "Terremoto forte vicino a Prato" : "Terremoto vicino a Prato",
+    body_short: `${magS} · ${s.distanza_km.toFixed(0)} km da Prato · ${s.luogo ?? ""}`,
+    body_long: `Magnitudo ${magS} — ${s.distanza_km.toFixed(0)} km da Prato\n📍 ${s.luogo ?? "località n.d."}\n🕒 ${sismaTimeRome(s.ts)} (ora italiana)${prof}`,
+    source_label: sourceLabel(cfg, "ingv"),
+    link: `https://terremoti.ingv.it/event/${s.event_id}`,
+  });
 }
 function featureToSisma(f: any): Sisma {
   const [lon, lat, depth] = f.geometry.coordinates;
@@ -499,14 +533,28 @@ function fonteAttiva(cfg: Ctx, chiave: string): boolean {
   const f = cfg.fonti[chiave];
   return f ? f.attiva !== false : true;
 }
-// Etichetta "previsione/osservato/allerta" + nome fonte + ora del dato.
-function fonteTag(cfg: Ctx, chiave: string, oraDato?: string): string {
+// Etichetta fonte NEUTRA (niente HTML): "📡 Dato osservato · Fonte: X · dati ..."
+function sourceLabel(cfg: Ctx, chiave: string, oraDato?: string): string {
   const f = cfg.fonti[chiave];
   const nome = f?.nome ?? chiave;
-  const badge = f?.tipo === "previsione" ? "🔭 <i>Previsione</i>"
-    : f?.tipo === "allerta" ? "🚨 <i>Allerta ufficiale</i>"
-    : "📡 <i>Dato osservato</i>";
+  const badge = f?.tipo === "previsione" ? "🔭 Previsione"
+    : f?.tipo === "allerta" ? "🚨 Allerta ufficiale"
+    : "📡 Dato osservato";
   return `${badge} · Fonte: ${nome}${oraDato ? ` · dati ${oraDato}` : ""}`;
+}
+// Registry dei canali: aggiungere un canale = aggiungere una classe e una riga qui.
+let CHANNELS: Channel[] = [];
+function buildChannels(cfg: Ctx): Channel[] {
+  return [
+    new TelegramChannel(cfg.token, cfg.chatId),
+    new WebPushChannel(db, cfg.conf.vapid_keys ?? "", cfg.conf.vapid_subject ?? ""),
+    new MastodonChannel(cfg.conf.mastodon_instance ?? "", cfg.conf.mastodon_token ?? ""),
+    new BlueskyChannel(),
+  ];
+}
+function okSummary(results: { channel: string; ok: boolean; recipients_count?: number }[]): string {
+  if (!results.length) return "nessun canale";
+  return results.map((r) => `${r.channel}${r.ok ? "✓" : "✗"}${r.recipients_count != null ? `(${r.recipients_count})` : ""}`).join(" ");
 }
 async function sha256Hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -520,17 +568,7 @@ async function pushCambiato(chiave: string, firma: string): Promise<boolean> {
   await db.from("em_push").upsert({ chiave, hash: h }, { onConflict: "chiave" });
   return true;
 }
-const SITO = "https://www.emergenzeprato.it/";
-async function telegramInvia(token: string, chatId: string, testo: string, silenzioso = false): Promise<void> {
-  // Link al sito (e dati aperti) in coda a OGNI messaggio.
-  const corpo = `${testo}\n\n🌐 <a href="${SITO}">Sito &amp; dati aperti</a>`;
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text: corpo, parse_mode: "HTML", disable_web_page_preview: true, disable_notification: silenzioso }),
-  });
-  if (!r.ok) throw new Error(`Telegram ${r.status}: ${await r.text()}`);
-}
+// (invio ora gestito dai channels/* via il dispatcher)
 
 // ===========================================================================
 // JOBS
@@ -552,11 +590,11 @@ async function runSir(cfg: Ctx): Promise<string> {
   const { data: statoRows } = await db.from("em_stato").select("*");
   const statoPrec: Record<string, any> = {};
   for (const r of statoRows ?? []) statoPrec[r.codice] = r;
-  const { messaggi, nuovoStato } = valuta(letture, statoPrec);
+  const { alerts, nuovoStato } = valuta(cfg, letture, statoPrec);
   await db.from("em_letture").insert(rigaLettureDb(letture)); // STORE FIRST
-  for (const m of messaggi) await telegramInvia(cfg.token, cfg.chatId, m, false);
+  const res = await dispatch(alerts, CHANNELS, db);
   await db.from("em_stato").upsert(nuovoStato, { onConflict: "codice" });
-  return `SIR: ${letture.length} letture, ${messaggi.length} allerte`;
+  return `SIR: ${letture.length} letture, ${alerts.length} allerte (${okSummary(res)})`;
 }
 
 async function runPc(cfg: Ctx): Promise<string> {
@@ -576,8 +614,8 @@ async function runPc(cfg: Ctx): Promise<string> {
   const { data } = await db.from("em_pc_stato").select("hash").eq("chiave", "prato").maybeSingle();
   if (data?.hash === h) return "PC: nessuna variazione";
   await db.from("em_pc_stato").upsert({ chiave: "prato", hash: h, testo: st.testo, colore: st.colore }, { onConflict: "chiave" }); // STORE FIRST
-  await telegramInvia(cfg.token, cfg.chatId, pcMessaggio(st), pcIsNormalita(st.colore));
-  return "PC: aggiornamento inviato";
+  const res = await dispatch([alertPc(cfg, st, h)], CHANNELS, db);
+  return `PC: aggiornamento (${okSummary(res)})`;
 }
 
 async function runSismi(cfg: Ctx, opts: { seed?: boolean; days?: number } = {}): Promise<string> {
@@ -594,7 +632,7 @@ async function runSismi(cfg: Ctx, opts: { seed?: boolean; days?: number } = {}):
   if (!nuovi.length) return "Sismi: nessuna novità";
   await db.from("em_sismi").upsert(nuovi, { onConflict: "event_id" }); // STORE FIRST
   if (!opts.seed) {
-    for (const s of [...nuovi].reverse()) await telegramInvia(cfg.token, cfg.chatId, sismaMessaggio(s), false);
+    await dispatch([...nuovi].reverse().map((s) => alertSisma(cfg, s)), CHANNELS, db);
   }
   return `Sismi: ${opts.seed ? "seed" : "inviati"} ${nuovi.length}`;
 }
@@ -611,21 +649,28 @@ async function fetchDpc(cfg: Ctx): Promise<any | null> {
     dettagli_oggi: d.oggi.dettagli, dettagli_domani: d.domani?.dettagli, info: d.bulletin_info,
   };
 }
-function dpcMessaggio(cfg: Ctx, d: any): string {
-  const e = (c: string) => DPC_EMOJI[(c || "").toLowerCase()] ?? "⚪";
+function alertDpc(cfg: Ctx, d: any, hash: string): Alert {
+  const liv = Math.max(d.oggi.livello ?? 1, d.domani.livello ?? 1);
+  const sev: Severity = liv >= 4 ? "critico" : "allerta";
+  const worstCol = (d.domani.livello ?? 1) > (d.oggi.livello ?? 1) ? d.domani.colore : d.oggi.colore;
   const det = d.dettagli_oggi || {};
-  return [
-    `🚨 <b>Allerta Protezione Civile — Prato</b>`,
-    `<b>Oggi</b>: ${e(d.oggi.colore)} ${cap(d.oggi.colore)} — ${d.oggi.descrizione}`,
-    `<b>Domani</b>: ${e(d.domani.colore)} ${cap(d.domani.colore)} — ${d.domani.descrizione ?? "n.d."}`,
+  const body = [
+    `Oggi: ${cap(d.oggi.colore)} — ${d.oggi.descrizione}`,
+    `Domani: ${cap(d.domani.colore)} — ${d.domani.descrizione ?? "n.d."}`,
     ``,
     `• Idraulico: ${det.idraulico ?? "n.d."}`,
     `• Temporali: ${det.temporali ?? "n.d."}`,
     `• Idrogeologico: ${det.idrogeologico ?? "n.d."}`,
-    ``,
-    ...(d.info && d.info.link_pdf ? [`📄 <a href="${d.info.link_pdf}">Bollettino di criticità DPC</a>`] : []),
-    fonteTag(cfg, "dpc_allerta", `boll. ${d.dataBoll} ${d.oraBoll}`.trim()),
   ].join("\n");
+  return makeAlert({
+    id: `dpc-${hash}`, severity: sev, source: "dpc_allerta", location: "Prato",
+    emoji: DPC_EMOJI[(worstCol || "").toLowerCase()] ?? "🚨",
+    title: "Allerta Protezione Civile — Prato",
+    body_short: `Oggi ${cap(d.oggi.colore)}, domani ${cap(d.domani.colore)}`,
+    body_long: body,
+    source_label: sourceLabel(cfg, "dpc_allerta", `boll. ${d.dataBoll} ${d.oraBoll}`.trim()),
+    link: d.info?.link_pdf ?? fonteUrl(cfg, "dpc_allerta", DPC_URL_DEFAULT),
+  });
 }
 async function runDpc(cfg: Ctx): Promise<string> {
   if (!fonteAttiva(cfg, "dpc_allerta")) return "DPC: disattivata";
@@ -640,8 +685,8 @@ async function runDpc(cfg: Ctx): Promise<string> {
   if (error) return "DPC: nessuna variazione";
   const allerta = (d.oggi.livello ?? 1) >= 2 || (d.domani.livello ?? 1) >= 2;
   if (!allerta) return "DPC: salvato (nessuna allerta)";
-  await telegramInvia(cfg.token, cfg.chatId, dpcMessaggio(cfg, d), false);
-  return "DPC: allerta inviata";
+  const res = await dispatch([alertDpc(cfg, d, hash)], CHANNELS, db);
+  return `DPC: allerta (${okSummary(res)})`;
 }
 
 // --- Meteo previsione (Open-Meteo) ---
@@ -661,13 +706,15 @@ async function fetchMeteo(cfg: Ctx): Promise<any | null> {
   }
   return { oraRif: pref, pioggia12h: round1(somma), probMax12h: probMax, peakMmOra: round1(peak), payload: { da: h.time[idx], a: h.time[end - 1], hourly: h } };
 }
-function meteoMessaggio(cfg: Ctx, m: any): string {
-  return [
-    `⛈️ <b>Pioggia forte prevista — Prato</b>`,
-    `Prossime 12h: <b>${m.pioggia12h} mm</b> totali · picco <b>${m.peakMmOra} mm/h</b> · prob. max ${m.probMax12h}%`,
-    ``,
-    fonteTag(cfg, "meteo", `agg. ${m.oraRif.replace("T", " ")}`),
-  ].join("\n");
+function alertMeteo(cfg: Ctx, m: any): Alert {
+  return makeAlert({
+    id: `meteo-${m.oraRif}-${m.peakMmOra}`, severity: "attenzione", source: "meteo",
+    ts_data: m.oraRif.replace("T", " "), emoji: "⛈️",
+    title: "Pioggia forte prevista — Prato",
+    body_short: `Prossime 12h: ${m.pioggia12h} mm (picco ${m.peakMmOra} mm/h, prob ${m.probMax12h}%)`,
+    body_long: `Prossime 12h: ${m.pioggia12h} mm totali · picco ${m.peakMmOra} mm/h · prob. max ${m.probMax12h}%`,
+    source_label: sourceLabel(cfg, "meteo", `agg. ${m.oraRif.replace("T", " ")}`), disclaimer: true,
+  });
 }
 async function runMeteo(cfg: Ctx): Promise<string> {
   if (!fonteAttiva(cfg, "meteo")) return "Meteo: disattivata";
@@ -681,8 +728,8 @@ async function runMeteo(cfg: Ctx): Promise<string> {
     && m.probMax12h >= num(cfg.conf.meteo_push_prob_min, 70);
   if (!estremo) return `Meteo: salvato (12h ${m.pioggia12h}mm, picco ${m.peakMmOra}mm/h)`;
   if (!(await pushCambiato("meteo", `${m.oraRif}|${m.peakMmOra}|${m.pioggia12h}`))) return "Meteo: estremo già notificato";
-  await telegramInvia(cfg.token, cfg.chatId, meteoMessaggio(cfg, m), false);
-  return "Meteo: avviso pioggia inviato";
+  const res = await dispatch([alertMeteo(cfg, m)], CHANNELS, db);
+  return `Meteo: avviso pioggia (${okSummary(res)})`;
 }
 
 // --- Portata fluviale prevista (Open-Meteo Flood / GloFAS) ---
@@ -697,14 +744,15 @@ async function fetchFlood(cfg: Ctx): Promise<any | null> {
   const max7 = Math.max(...maxArr.slice(0, 7).filter((x: number) => x != null), 0);
   return { giorno: d.time[0], oggi: disc[0] ?? null, max7g: max7, median: medArr[0] ?? null, payload: { time: d.time.slice(0, 10), river_discharge: disc.slice(0, 10), max: maxArr.slice(0, 10), median: medArr.slice(0, 10) } };
 }
-function floodMessaggio(cfg: Ctx, f: any): string {
-  return [
-    `🌊 <b>Portata fiume in forte aumento (previsione)</b> — Prato`,
-    `Oggi ~${round1(f.oggi)} m³/s · max prossimi 7g <b>${round1(f.max7g)} m³/s</b> (mediana ${round1(f.median)})`,
-    `⚠️ Modello globale ~5 km: indicativo per bacini piccoli. Verifica col dato SIR locale.`,
-    ``,
-    fonteTag(cfg, "flood", `agg. ${f.giorno}`),
-  ].join("\n");
+function alertFlood(cfg: Ctx, f: any): Alert {
+  return makeAlert({
+    id: `flood-${f.giorno}-${round1(f.max7g)}`, severity: "attenzione", source: "flood",
+    ts_data: f.giorno, emoji: "🌊", river: "Bisenzio/Ombrone",
+    title: "Portata fiume in forte aumento (previsione) — Prato",
+    body_short: `Oggi ~${round1(f.oggi)} m³/s · max 7g ${round1(f.max7g)} m³/s`,
+    body_long: `Oggi ~${round1(f.oggi)} m³/s · max prossimi 7g ${round1(f.max7g)} m³/s (mediana ${round1(f.median)})\n⚠️ Modello globale ~5 km: indicativo per bacini piccoli. Verifica col dato SIR locale.`,
+    source_label: sourceLabel(cfg, "flood", `agg. ${f.giorno}`), disclaimer: true,
+  });
 }
 async function runFlood(cfg: Ctx): Promise<string> {
   if (!fonteAttiva(cfg, "flood")) return "Flood: disattivata";
@@ -718,8 +766,8 @@ async function runFlood(cfg: Ctx): Promise<string> {
   const estremo = f.max7g >= num(cfg.conf.flood_push_discharge, 20) || f.max7g >= num(cfg.conf.flood_push_ratio, 8) * base;
   if (!estremo) return `Flood: salvato (oggi ${round1(f.oggi)} m³/s, max7g ${round1(f.max7g)})`;
   if (!(await pushCambiato("flood", `${f.giorno}|${round1(f.max7g)}`))) return "Flood: estremo già notificato";
-  await telegramInvia(cfg.token, cfg.chatId, floodMessaggio(cfg, f), false);
-  return "Flood: avviso portata inviato";
+  const res = await dispatch([alertFlood(cfg, f)], CHANNELS, db);
+  return `Flood: avviso portata (${okSummary(res)})`;
 }
 
 // --- SIR pluviometri a monte del Bisenzio (base nowcasting) ---
@@ -736,12 +784,17 @@ function parsePluvio(text: string): any[] {
   }
   return out;
 }
-function pluvioMessaggio(cfg: Ctx, sopra: any[]): string {
-  const righe = ["🌧️ <b>Pioggia intensa a monte del Bisenzio</b>", "Possibile onda di piena verso Prato nelle prossime ore — tieni d'occhio i livelli.", ""];
-  for (const s of sopra) righe.push(`• ${s.nome}: ${round1(s.maxMm)} mm (cumulata recente)`);
-  righe.push("");
-  righe.push(fonteTag(cfg, "sir_pluvio", `agg. ${sopra[0]?.ts ?? ""}`));
-  return righe.join("\n");
+function alertPluvio(cfg: Ctx, sopra: any[]): Alert {
+  const firma = sopra.map((s) => `${s.codice}:${round1(s.maxMm)}`).sort().join("|");
+  const righe = sopra.map((s) => `• ${s.nome}: ${round1(s.maxMm)} mm (cumulata recente)`).join("\n");
+  return makeAlert({
+    id: `pluvio-${firma}`, severity: "allerta", source: "sir_pluvio",
+    ts_data: sopra[0]?.ts ?? "", emoji: "🌧️", river: "Bisenzio",
+    title: "Pioggia intensa a monte del Bisenzio",
+    body_short: `Pioggia intensa a monte (${sopra.map((s) => s.nome).join(", ")})`,
+    body_long: `Possibile onda di piena verso Prato nelle prossime ore — tieni d'occhio i livelli.\n${righe}`,
+    source_label: sourceLabel(cfg, "sir_pluvio", `agg. ${sopra[0]?.ts ?? ""}`), disclaimer: true,
+  });
 }
 async function runPluvio(cfg: Ctx): Promise<string> {
   if (!fonteAttiva(cfg, "sir_pluvio")) return "Pluvio: disattivata";
@@ -751,8 +804,8 @@ async function runPluvio(cfg: Ctx): Promise<string> {
   const sopra = staz.filter((s) => s.maxMm >= num(cfg.conf.pluvio_push_mm, 40));
   if (!sopra.length) return `Pluvio: salvato (${staz.length} staz, max ${round1(Math.max(...staz.map((s) => s.maxMm)))}mm)`;
   if (!(await pushCambiato("pluvio", sopra.map((s) => `${s.codice}:${round1(s.maxMm)}`).sort().join("|")))) return "Pluvio: estremo già notificato";
-  await telegramInvia(cfg.token, cfg.chatId, pluvioMessaggio(cfg, sopra), false);
-  return "Pluvio: avviso pioggia monte inviato";
+  const res = await dispatch([alertPluvio(cfg, sopra)], CHANNELS, db);
+  return `Pluvio: avviso pioggia monte (${okSummary(res)})`;
 }
 
 // --- LaMMA: previsione settimanale (XML comuni_web) ---
@@ -792,19 +845,21 @@ function parseLamma(xml: string): { aggiornamento: string; giorni: any[] } {
   }
   return { aggiornamento, giorni };
 }
-function lammaMessaggio(cfg: Ctx, data: any): string {
-  const righe = ["🗓️ <b>Meteo settimana — Prato</b>", ""];
-  for (const g of data.giorni) {
+function alertLamma(cfg: Ctx, data: any): Alert {
+  const righe = data.giorni.map((g: any) => {
     const t = g.tmin && g.tmax ? ` ${g.tmin}–${g.tmax}°C` : "";
     const p = g.prob ? ` · pioggia ${g.prob}%` : "";
-    let line = `${lammaEmoji(g.cielo)} <b>${g.giorno}</b>: ${g.cielo}${t}${p}`;
+    let line = `${lammaEmoji(g.cielo)} ${g.giorno}: ${g.cielo}${t}${p}`;
     if (g.allerta && g.allerta !== "nessuno") line += ` ⚠️ allerta ${g.allerta}`;
     else if (g.rischi.length) line += ` ⚠️ ${g.rischi.join(", ")}`;
-    righe.push(line);
-  }
-  righe.push("");
-  righe.push(fonteTag(cfg, "lamma", `agg. ${data.aggiornamento}`));
-  return righe.join("\n");
+    return line;
+  }).join("\n");
+  return makeAlert({
+    id: `lamma-${data.aggiornamento}`.replace(/\s+/g, "_"), severity: "info", source: "lamma", silent: true,
+    ts_data: data.aggiornamento, emoji: "🗓️",
+    title: "Meteo settimana — Prato", body_short: "Previsione 5 giorni LaMMA",
+    body_long: righe, source_label: sourceLabel(cfg, "lamma", `agg. ${data.aggiornamento}`),
+  });
 }
 async function fetchLamma(cfg: Ctx): Promise<any | null> {
   const data = parseLamma(await fetchText(fonteUrl(cfg, "lamma", LAMMA_URL_DEFAULT)));
@@ -815,19 +870,19 @@ async function runLammaSettimana(cfg: Ctx): Promise<string> {
   const data = await fetchLamma(cfg);
   if (!data) return "LaMMA: dati non disponibili";
   await db.from("em_lamma").insert({ aggiornamento: data.aggiornamento, giorni: data.giorni }); // STORE FIRST
-  await telegramInvia(cfg.token, cfg.chatId, lammaMessaggio(cfg, data), true); // settimanale informativo: silenzioso
-  return `LaMMA: settimana inviata (${data.giorni.length} giorni)`;
+  const res = await dispatch([alertLamma(cfg, data)], CHANNELS, db);
+  return `LaMMA: settimana inviata (${data.giorni.length} giorni, ${okSummary(res)})`;
 }
 
 async function runBollettino(cfg: Ctx): Promise<string> {
   const letture = parsePayload(await sirFetchRaw(fonteUrl(cfg, "sir_idro", SIR_IDRO_URL)), true);
   if (!letture.length) return "Bollettino: nessuna lettura";
   let extra = "";
-  try { const d = await fetchDpc(cfg); if (d) extra += `🚨 <b>Allerta DPC</b>: oggi ${DPC_EMOJI[(d.oggi.colore || "").toLowerCase()] ?? "⚪"} ${cap(d.oggi.colore)}, domani ${DPC_EMOJI[(d.domani.colore || "").toLowerCase()] ?? "⚪"} ${cap(d.domani.colore)}\n`; } catch { /* opzionale */ }
-  try { const m = await fetchMeteo(cfg); if (m) extra += `🔭 <b>Pioggia prevista 12h</b>: ${m.pioggia12h} mm (picco ${m.peakMmOra} mm/h, prob ${m.probMax12h}%)\n`; } catch { /* opzionale */ }
-  try { const fl = await fetchFlood(cfg); if (fl) extra += `🔭 <b>Portata prevista</b>: oggi ~${round1(fl.oggi)} m³/s, max 7g ${round1(fl.max7g)} m³/s\n`; } catch { /* opzionale */ }
-  await telegramInvia(cfg.token, cfg.chatId, costruisciBollettino(letture, extra.trim()), true);
-  return "Bollettino inviato";
+  try { const d = await fetchDpc(cfg); if (d) extra += `🚨 Allerta DPC: oggi ${DPC_EMOJI[(d.oggi.colore || "").toLowerCase()] ?? "⚪"} ${cap(d.oggi.colore)}, domani ${DPC_EMOJI[(d.domani.colore || "").toLowerCase()] ?? "⚪"} ${cap(d.domani.colore)}\n`; } catch { /* opzionale */ }
+  try { const m = await fetchMeteo(cfg); if (m) extra += `🔭 Pioggia prevista 12h: ${m.pioggia12h} mm (picco ${m.peakMmOra} mm/h, prob ${m.probMax12h}%)\n`; } catch { /* opzionale */ }
+  try { const fl = await fetchFlood(cfg); if (fl) extra += `🔭 Portata prevista: oggi ~${round1(fl.oggi)} m³/s, max 7g ${round1(fl.max7g)} m³/s\n`; } catch { /* opzionale */ }
+  const res = await dispatch([alertBollettino(cfg, letture, extra.trim())], CHANNELS, db);
+  return `Bollettino inviato (${okSummary(res)})`;
 }
 
 // ===========================================================================
@@ -843,6 +898,7 @@ Deno.serve(async (req) => {
   const out: Record<string, unknown> = { mode };
   try {
     const cfg = await getCtx();
+    CHANNELS = buildChannels(cfg);
     if (mode === "bollettino") {
       out.bollettino = await runBollettino(cfg);
     } else if (mode === "sismi_seed") {
@@ -851,6 +907,27 @@ Deno.serve(async (req) => {
     } else if (mode === "meteo_settimana") {
       // Settimanale (domenica): previsione 5 giorni LaMMA.
       out.lamma = await runLammaSettimana(cfg);
+    } else if (mode === "selftest") {
+      // Smoke test: nessun invio/scrittura, verifica che moduli e canali siano ok.
+      const chans: unknown[] = [];
+      for (const c of CHANNELS) {
+        let en = false;
+        try { en = await c.isEnabled(); } catch { en = false; }
+        chans.push({ name: c.name, minSeverity: c.minSeverity, enabled: en });
+      }
+      out.channels = chans;
+    } else if (mode === "preview") {
+      // Anteprima formattazione di un Alert campione per ogni canale (NESSUN invio).
+      const sample = makeAlert({
+        id: "preview", severity: "allerta", source: "sir_idro",
+        station_code: "TOS01004782", river: "Bisenzio", location: "Bisenzio a Prato (città)",
+        level_m: 1.9, thresholds: { guardia: 1.0, allarme: 1.5 }, rate_cm_h: 22, ts_data: "20/12 21.30",
+        emoji: "🟠", title: "Allerta GUARDIA — Bisenzio a Prato (città)",
+        body_short: "Bisenzio a Prato: 1.90 m (soglia guardia 1.00 m), in salita",
+        body_long: "Livello 1.90 m (soglia guardia 1.00 m), in salita (+0.22 m/intervallo).\nNon sostare in locali interrati. Non parcheggiare lungo il fiume.\n• Sottopassi cittadini di Prato: mai entrare col semaforo rosso.\n🕒 aggiornato 20/12 21.30",
+        source_label: "📡 Dato osservato · Fonte: SIR Toscana · dati 20/12 21.30", link: SIR_IDRO_URL, disclaimer: true,
+      });
+      out.preview = Object.fromEntries(CHANNELS.map((c) => [c.name, c.format(sample)]));
     } else {
       // tick: ogni fonte è indipendente (una che fallisce non blocca le altre)
       try { out.sir = await runSir(cfg); } catch (e) { out.sir = `ERRORE: ${e instanceof Error ? e.message : e}`; }
