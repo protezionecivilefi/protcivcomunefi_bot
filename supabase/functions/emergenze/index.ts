@@ -928,6 +928,29 @@ Deno.serve(async (req) => {
         source_label: "📡 Dato osservato · Fonte: SIR Toscana · dati 20/12 21.30", link: SIR_IDRO_URL, disclaimer: true,
       });
       out.preview = Object.fromEntries(CHANNELS.map((c) => [c.name, c.format(sample)]));
+    } else if (mode === "vapid_gen") {
+      // Una tantum: genera le chiavi VAPID e le salva in em_config (idempotente).
+      const existing = cfg.conf.vapid_public_key;
+      if (existing) { out.vapid_public_key = existing; out.note = "già presenti"; }
+      else {
+        const webpush = await import("jsr:@negrel/webpush@0.3.0");
+        const keys = await webpush.generateVapidKeys({ extractable: true });
+        const exported = await webpush.exportVapidKeys(keys);
+        const b64urlToBytes = (s: string) => {
+          const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+          return Uint8Array.from(b, (c) => c.charCodeAt(0));
+        };
+        const x = b64urlToBytes(exported.publicKey.x!);
+        const y = b64urlToBytes(exported.publicKey.y!);
+        const raw = new Uint8Array(65); raw[0] = 4; raw.set(x, 1); raw.set(y, 33);
+        const pub = btoa(String.fromCharCode(...raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        await db.from("em_config").upsert([
+          { chiave: "vapid_keys", valore: JSON.stringify(exported) },
+          { chiave: "vapid_public_key", valore: pub },
+          { chiave: "vapid_subject", valore: cfg.conf.vapid_subject ?? "mailto:info@emergenzeprato.it" },
+        ], { onConflict: "chiave" });
+        out.vapid_public_key = pub;
+      }
     } else {
       // tick: ogni fonte è indipendente (una che fallisce non blocca le altre)
       try { out.sir = await runSir(cfg); } catch (e) { out.sir = `ERRORE: ${e instanceof Error ? e.message : e}`; }
