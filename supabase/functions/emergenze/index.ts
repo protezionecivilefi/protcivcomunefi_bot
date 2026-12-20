@@ -916,6 +916,16 @@ Deno.serve(async (req) => {
         chans.push({ name: c.name, minSeverity: c.minSeverity, enabled: en });
       }
       out.channels = chans;
+    } else if (mode === "webpush_check") {
+      // Verifica che il path crypto Web Push (VAPID + ApplicationServer) sia corretto.
+      try {
+        const webpush = await import("jsr:@negrel/webpush@0.3.0");
+        const vk = await webpush.importVapidKeys(JSON.parse(cfg.conf.vapid_keys ?? "{}"), { extractable: false });
+        const app = await webpush.ApplicationServer.new({ contactInformation: cfg.conf.vapid_subject ?? "mailto:info@emergenzeprato.it", vapidKeys: vk });
+        out.webpush_check = { ok: true, hasSubscribe: typeof (app as any).subscribe === "function" };
+      } catch (e) {
+        out.webpush_check = { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
     } else if (mode === "preview") {
       // Anteprima formattazione di un Alert campione per ogni canale (NESSUN invio).
       const sample = makeAlert({
