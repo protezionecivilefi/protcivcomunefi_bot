@@ -29,6 +29,7 @@ export class TelegramChannel implements Channel {
         `<a href="${PC_FIRENZE_URL}">pagina Protezione Civile Firenze</a>.`,
       );
     }
+    parts.push(`⚠️ <b>ATTENZIONE SISTEMA IN FASE DI TEST</b>`);
     const foot: string[] = [];
     if (a.source_label) foot.push(esc(a.source_label));
     if (a.link) foot.push(`🔗 ${esc(a.link)}`);
