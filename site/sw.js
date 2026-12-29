@@ -1,11 +1,11 @@
-// Service worker EmergenzePrato — gestione notifiche Web Push.
-const SITE = "https://www.emergenzeprato.it/";
+// Service worker EmergenzeFirenze — gestione notifiche Web Push.
+const SITE = "https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  let data = { title: "EmergenzePrato", body: "", url: SITE, tag: "emergenze" };
+  let data = { title: "EmergenzeFirenze", body: "", url: SITE, tag: "emergenze" };
   try {
     if (event.data) data = Object.assign(data, event.data.json());
   } catch (_e) {

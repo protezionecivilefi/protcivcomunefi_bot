@@ -1,50 +1,136 @@
 {
-  "_nota": "Layer 'azionabile': per ogni stazione, significato delle soglie e punti critici a valle (sottopassi, strade allagabili). I punti vanno verificati/completati col Piano di Protezione Civile del Comune di Prato e georeferenziati. Le soglie effettive arrivano dal dato live SIR (campi sg1/sg2); qui c'e' solo la loro INTERPRETAZIONE.",
-  "TOS01004779": {
-    "etichetta": "Bisenzio a Gamberame (monte)",
-    "ruolo": "stazione di preavviso: l'onda di piena passa di qui PRIMA di arrivare in citta'",
+  "_nota": "Layer 'azionabile' per Firenze: interpretazione delle soglie SIR e azioni consigliate. Da raffinare col Piano di Protezione Civile del Comune di Firenze (Sala Operativa H24: 055 7890).",
+  "TOS01004591": {
+    "etichetta": "Arno a Incisa Valle (monte)",
     "soglia1_significato": "guardia",
     "soglia2_significato": "allarme",
-    "azioni_soglia1": "Bisenzio in crescita a monte. Tempo stimato all'arrivo a Prato citta': ~1-2 h (da tarare). Tieni d'occhio.",
-    "azioni_soglia2": "Onda di piena importante in arrivo verso Prato. Allontanati da argini e aree golenali.",
+    "azioni_soglia1": "Arno in crescita nel Valdarno superiore. Monitora il transito dell'onda verso Firenze.",
+    "azioni_soglia2": "Onda di piena importante a monte di Firenze. Allontanati da argini e aree golenali.",
     "punti": []
   },
-  "TOS01004782": {
-    "etichetta": "Bisenzio a Prato (citta')",
-    "ruolo": "stazione di riferimento per la citta'",
+  "TOS01004659": {
+    "etichetta": "Arno a Nave di Rosano (ingresso FI)",
     "soglia1_significato": "guardia",
     "soglia2_significato": "allarme",
-    "azioni_soglia1": "Non sostare in locali interrati/seminterrati. Non parcheggiare lungo il fiume.",
-    "azioni_soglia2": "NON entrare nei sottopassi. Allontanati dai piani interrati. Sali ai piani alti se in zona allagabile.",
+    "azioni_soglia1": "Arno in salita poco a monte della citta' (dopo la confluenza con la Sieve). Attenzione a Rovezzano e Lungarni.",
+    "azioni_soglia2": "Piena in ingresso nell'area urbana fiorentina. Evita sottopassi, piani interrati e zone golenali.",
+    "punti": []
+  },
+  "TOS01004679": {
+    "etichetta": "Arno a Firenze Uffizi (citta')",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Non sostare su banchine, piste ciclabili golenali o in locali interrati/seminterrati lungo l'Arno.",
+    "azioni_soglia2": "NON entrare nei sottopassi. Allontanati da Lungarni e piani interrati. Segui le indicazioni della Sala Operativa (055 7890).",
     "punti": [
-      {"nome": "Sottopassi cittadini di Prato", "tipo": "sottopasso", "azione": "Punto critico storico n.1: mai entrare col semaforo/segnale rosso, rischio annegamento in auto."}
+      {"nome": "Lungarni, banchine e piste golenali", "tipo": "argine", "azione": "Vietata la sosta e il transito nelle aree golenali e lungo le spalle dell'Arno."},
+      {"nome": "Sottopassi cittadini", "tipo": "sottopasso", "azione": "Mai attraversare sottopassi allagati o chiusi da semaforo/transenne."}
     ]
   },
-  "TOS01004791": {
-    "etichetta": "Bisenzio a S. Piero a Ponti (valle)",
-    "ruolo": "stazione di valle (FI): conferma il deflusso verso Campi Bisenzio",
+  "TOS01004811": {
+    "etichetta": "Arno a Ponte a Signa (valle)",
     "soglia1_significato": "guardia",
     "soglia2_significato": "allarme",
-    "azioni_soglia1": "Deflusso a valle in aumento. Rilevante per Campi Bisenzio.",
-    "azioni_soglia2": "Criticita' a valle: aree di Campi Bisenzio a rischio.",
+    "azioni_soglia1": "Deflusso in aumento a valle di Firenze (Signa / Lastra a Signa).",
+    "azioni_soglia2": "Criticita' a valle di Firenze: allontanati dalle aree perifluviali e golenali.",
     "punti": []
   },
-  "TOS01004875": {
-    "etichetta": "Ombrone PT a Poggio a Caiano",
-    "ruolo": "Ombrone pratese, valle",
+  "TOS01004901": {
+    "etichetta": "Arno a Montelupo (valle)",
     "soglia1_significato": "guardia",
     "soglia2_significato": "allarme",
-    "azioni_soglia1": "Ombrone in crescita. Attenzione nelle zone golenali.",
-    "azioni_soglia2": "Ombrone in allarme: allontanati dalle aree perifluviali.",
+    "azioni_soglia1": "Livelli in crescita verso Montelupo Fiorentino / Empoli.",
+    "azioni_soglia2": "Arno sopra allarme a valle: massima prudenza vicino agli argini.",
     "punti": []
   },
-  "TOS15004865": {
-    "etichetta": "Ombrone PT - Cassa di Ponte alle Vanne",
-    "ruolo": "cassa di espansione: invaso che lamina la piena",
-    "soglia1_significato": "riempimento",
-    "soglia2_significato": "prossima saturazione",
-    "azioni_soglia1": "La cassa sta lavorando (si sta riempiendo).",
-    "azioni_soglia2": "Cassa verso saturazione: ridotta capacita' di laminazione a valle.",
+  "TOS01004611": {
+    "etichetta": "Sieve a Bilancino (monte)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Sieve in crescita sotto Bilancino. Tieni d'occhio gli afflussi dal Mugello.",
+    "azioni_soglia2": "Portata importante nella Sieve a monte: possibile contributo significativo alla piena dell'Arno.",
+    "punti": []
+  },
+  "TOS01004621": {
+    "etichetta": "Sieve a S. Piero a Sieve (monte)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Sieve in crescita nel Mugello. Monitora Dicomano e Fornacina.",
+    "azioni_soglia2": "Onda di piena nella Sieve: allontanati da argini e aree golenali.",
+    "punti": []
+  },
+  "TOS01004625": {
+    "etichetta": "Sieve a Dicomano (valle)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Sieve in crescita in media valle. Preavviso verso Pontassieve e Arno.",
+    "azioni_soglia2": "Sieve sopra allarme: rischio allagamenti locali e aumento dell'Arno a valle.",
+    "punti": []
+  },
+  "TOS01004641": {
+    "etichetta": "Sieve a Fornacina (pre-Arno)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Sieve in crescita prima della confluenza in Arno a Pontassieve.",
+    "azioni_soglia2": "Forte apporto della Sieve in ingresso nell'Arno: monitora Nave di Rosano e Firenze Uffizi.",
+    "punti": []
+  },
+  "TOS01004702": {
+    "etichetta": "Mugnone a Ponte alle Mosse (citta')",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Torrente cittadino in crescita: attenzione ai sottopassi e ai locali interrati in zona Cascine, Statuto, Cure e Romito.",
+    "azioni_soglia2": "Mugnone sopra allarme: NON accedere a sottopassi, garage o piani seminterrati vicino al torrente.",
+    "punti": [
+      {"nome": "Sottopassi e interrati area Mugnone", "tipo": "sottopasso", "azione": "Risposta rapida in caso di temporali forti: evitare sottopassi e seminterrati."}
+    ]
+  },
+  "TOS01004725": {
+    "etichetta": "Ema a Strada in Chianti (monte)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Torrente Ema in crescita a monte. Tieni d'occhio Grassina e Ponte a Niccheri.",
+    "azioni_soglia2": "Piena nell'alta valle dell'Ema: possibili criticita' verso Grassina e zona sud di Firenze.",
+    "punti": []
+  },
+  "TOS19000704": {
+    "etichetta": "Ema a Grassina (media valle)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Ema in crescita a Grassina: attenzione ai tratti urbani e ai locali bassi.",
+    "azioni_soglia2": "Ema sopra allarme a Grassina: allontanati da argini e piani interrati.",
+    "punti": []
+  },
+  "TOS03004729": {
+    "etichetta": "Ema a Ponte a Niccheri (porta sud FI)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Ema in crescita verso Galluzzo / Firenze sud. Prudenza nei sottopassi e lungo gli argini.",
+    "azioni_soglia2": "Ema sopra allarme in area urbana sud: evita zone golenali, sottopassi e piani interrati.",
+    "punti": []
+  },
+  "TOS01004705": {
+    "etichetta": "Greve a Greve in Chianti (monte)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Torrente Greve in crescita a monte. Monitora Tavarnuzze e Scandicci.",
+    "azioni_soglia2": "Piena nell'alta valle della Greve: possibile arrivo verso l'area fiorentina.",
+    "punti": []
+  },
+  "TOS01004723": {
+    "etichetta": "Greve a Tavarnuzze (ingresso FI)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Greve in crescita verso Galluzzo / Isolotto / Scandicci.",
+    "azioni_soglia2": "Greve sopra allarme: allontanati da argini, guadi e piani seminterrati.",
+    "punti": []
+  },
+  "TOS01004731": {
+    "etichetta": "Greve a Ponte di Scandicci (valle)",
+    "soglia1_significato": "guardia",
+    "soglia2_significato": "allarme",
+    "azioni_soglia1": "Greve in crescita nel tratto di valle verso l'Arno.",
+    "azioni_soglia2": "Criticita' lungo la Greve a Scandicci / Isolotto: evita argini e aree allagabili.",
     "punti": []
   }
 }

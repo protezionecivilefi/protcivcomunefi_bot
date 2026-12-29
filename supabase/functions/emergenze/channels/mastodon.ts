@@ -19,7 +19,7 @@ export class MastodonChannel implements Channel {
     if (a.body_short) parts.push(a.body_short);
     if (a.cta) parts.push(`👉 ${a.cta}`);
     parts.push(a.link ? a.link : SITO);
-    parts.push("#Prato #allertameteo #EmergenzePrato");
+    parts.push("#Firenze #allertameteo #EmergenzeFirenze");
     let txt = parts.join("\n\n");
     if (txt.length > 490) txt = txt.slice(0, 487) + "…";
     return txt;

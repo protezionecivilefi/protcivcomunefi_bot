@@ -3,9 +3,8 @@
 
 import type { Channel, DeliveryResult } from "../channel.ts";
 import { withRetry } from "../channel.ts";
-import { type Alert, SITO } from "../core.ts";
+import { type Alert, PC_FIRENZE_URL, SITO } from "../core.ts";
 
-const PC_PAGE = "https://emergenze.comune.prato.it/mirror_emergenze/it/pagina2413.html";
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -26,8 +25,8 @@ export class TelegramChannel implements Channel {
     if (a.cta) parts.push(`👉 ${esc(a.cta)}`);
     if (a.disclaimer) {
       parts.push(
-        `ℹ️ ${esc("Dati in tempo reale e non validati. In emergenza segui sempre la Protezione Civile — ")}` +
-        `<a href="${PC_PAGE}">pagina Emergenze PC Prato</a>.`,
+        `ℹ️ ${esc("Dati in tempo reale e non validati. In emergenza segui sempre la Protezione Civile (H24: 055 7890) — ")}` +
+        `<a href="${PC_FIRENZE_URL}">pagina Protezione Civile Firenze</a>.`,
       );
     }
     const foot: string[] = [];
