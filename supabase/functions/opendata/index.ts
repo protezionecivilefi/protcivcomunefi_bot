@@ -1,4 +1,4 @@
-// Edge Function "opendata" — API pubblica, SOLA LETTURA, dei dati EmergenzePrato.
+// Edge Function "opendata" — API pubblica, SOLA LETTURA, dei dati EmergenzeFirenze.
 // Espone come dato aperto solo le tabelle whitelisted (MAI em_config/em_push/vault).
 // Pubblica (verify_jwt=false) + CORS, output JSON o CSV.
 //
@@ -12,20 +12,20 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 
 // Whitelist: dataset pubblici + colonna di ordinamento (desc).
 const DATASETS: Record<string, { desc: string; order: string }> = {
-  em_letture:     { desc: "Letture idrometriche SIR (livelli fiumi) nel tempo", order: "inserito_il" },
-  em_stato:       { desc: "Stato corrente per stazione fluviale (dedup allerte)", order: "aggiornato_il" },
-  em_pluvio:      { desc: "Pioggia pluviometri SIR a monte del Bisenzio", order: "inserito_il" },
-  em_sismi:       { desc: "Terremoti INGV entro 30 km da Prato (M>=2.0)", order: "ts" },
-  em_allerta_dpc: { desc: "Allerta colore DPC (oggi/domani) per Prato", order: "inserito_il" },
-  em_pc_stato:    { desc: "Stato pagina Emergenze Protezione Civile Prato", order: "aggiornato_il" },
-  em_pc_bollettini:{ desc: "Archivio bollettini Protezione Civile Prato durante le allerte", order: "inserito_il" },
-  em_meteo:       { desc: "Snapshot previsione meteo oraria (Open-Meteo)", order: "inserito_il" },
-  em_flood:       { desc: "Snapshot portata fluviale prevista (Open-Meteo/GloFAS)", order: "inserito_il" },
-  em_lamma:       { desc: "Previsione settimanale LaMMA per Prato", order: "inserito_il" },
-  em_fonti:       { desc: "Registry delle fonti dati del servizio", order: "chiave" },
+  em_letture:       { desc: "Letture idrometriche SIR (Arno, Sieve, Mugnone, Ema, Greve) nel tempo", order: "inserito_il" },
+  em_stato:         { desc: "Stato corrente per stazione fluviale (dedup allerte)", order: "aggiornato_il" },
+  em_pluvio:        { desc: "Pioggia pluviometri SIR a monte dei bacini fiorentini", order: "inserito_il" },
+  em_sismi:         { desc: "Terremoti INGV entro 30 km da Firenze (M>=2.0)", order: "ts" },
+  em_allerta_dpc:   { desc: "Allerta colore DPC (oggi/domani) per Firenze", order: "inserito_il" },
+  em_pc_stato:      { desc: "Stato pagina Protezione Civile Comune di Firenze", order: "aggiornato_il" },
+  em_pc_bollettini: { desc: "Archivio bollettini Protezione Civile Firenze durante le allerte", order: "inserito_il" },
+  em_meteo:         { desc: "Snapshot previsione meteo oraria (Open-Meteo, Firenze)", order: "inserito_il" },
+  em_flood:         { desc: "Snapshot portata fluviale prevista (Open-Meteo/GloFAS, Firenze)", order: "inserito_il" },
+  em_lamma:         { desc: "Previsione settimanale LaMMA per Firenze", order: "inserito_il" },
+  em_fonti:         { desc: "Registry delle fonti dati del servizio", order: "chiave" },
 };
 
-const LICENZA = "Dati aggregati da fonti pubbliche (SIR Toscana, INGV, DPC/allertameteo.app, Open-Meteo, LaMMA); ogni fonte mantiene la propria licenza. Aggregazione a cura di EmergenzePrato, uso civico/indicativo. In emergenza fa fede la Protezione Civile.";
+const LICENZA = "Dati aggregati da fonti pubbliche (SIR Toscana, INGV, DPC/allertameteo.app, Open-Meteo, LaMMA); ogni fonte mantiene la propria licenza. Aggregazione a cura di EmergenzeFirenze, uso civico/indicativo. In emergenza fa fede la Protezione Civile (H24: 055 7890).";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, OPTIONS" };
 
@@ -54,9 +54,9 @@ Deno.serve(async (req) => {
 
   if (!ds) {
     return jsonResp({
-      servizio: "EmergenzePrato — Open Data",
-      descrizione: "Dati idro-meteo, sismici e di allerta per Prato, aggregati da fonti pubbliche.",
-      canale_telegram: "https://t.me/+3ip1DgGs4OdkMGI8",
+      servizio: "EmergenzeFirenze — Open Data",
+      descrizione: "Dati idro-meteo, sismici e di allerta per Firenze, aggregati da fonti pubbliche.",
+      bot_telegram: "https://t.me/protcivcomunefi_bot",
       licenza: LICENZA,
       parametri: { dataset: "nome tabella", format: "json|csv", limit: "1-5000 (default 1000)" },
       dataset: Object.entries(DATASETS).map(([k, v]) => ({

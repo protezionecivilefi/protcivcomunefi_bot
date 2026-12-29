@@ -3,31 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EmergenzePrato — allerta idro-meteo per Prato</title>
-<meta name="description" content="Canale Telegram che avvisa in tempo reale su fiumi, meteo, allerte Protezione Civile e terremoti nella piana pratese. Dati pubblici, aperti e azionabili.">
-<meta name="keywords" content="Prato, allerta meteo, fiumi, Bisenzio, Ombrone, Protezione Civile, alluvione, terremoti, open data, allerta idrogeologica">
-<meta name="author" content="Matteo Tempestini">
+<title>EmergenzeFirenze — allerta idro-meteo per Firenze</title>
+<meta name="description" content="Servizio di allerta in tempo reale su fiumi, meteo, allerte Protezione Civile e terremoti nell'area fiorentina. Dati pubblici, aperti e azionabili.">
+<meta name="keywords" content="Firenze, allerta meteo, fiumi, Arno, Sieve, Mugnone, Ema, Greve, Protezione Civile, terremoti, open data, allerta idrogeologica">
 <meta name="theme-color" content="#17140f">
-<link rel="canonical" href="https://www.emergenzeprato.it/">
+<link rel="canonical" href="https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/">
 <!-- Favicon (SVG inline: goccia su ink) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317140f'/%3E%3Cpath d='M32 13c-9 12-13 20-13 27a13 13 0 0 0 26 0c0-7-4-15-13-27z' fill='%23e5342b'/%3E%3Ccircle cx='32' cy='42' r='4.5' fill='%23f4c430'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.json">
 <!-- Open Graph / social -->
-<meta property="og:site_name" content="EmergenzePrato">
-<meta property="og:title" content="EmergenzePrato — allerta idro-meteo per Prato">
-<meta property="og:description" content="Avvisi in tempo reale su fiumi, pioggia, allerte Protezione Civile e terremoti nella piana pratese. Sul canale Telegram, con dati aperti.">
+<meta property="og:site_name" content="EmergenzeFirenze">
+<meta property="og:title" content="EmergenzeFirenze — allerta idro-meteo per Firenze">
+<meta property="og:description" content="Avvisi in tempo reale su fiumi, pioggia, allerte Protezione Civile e terremoti a Firenze. Bot Telegram e dati aperti.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
-<meta property="og:url" content="https://www.emergenzeprato.it/">
-<meta property="og:image" content="https://www.emergenzeprato.it/og.png">
+<meta property="og:url" content="https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/">
+<meta property="og:image" content="https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="EmergenzePrato — allerta idro-meteo per Prato">
+<meta property="og:image:alt" content="EmergenzeFirenze — allerta idro-meteo per Firenze">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="EmergenzePrato — allerta idro-meteo per Prato">
-<meta name="twitter:description" content="Avvisi in tempo reale su fiumi, pioggia, allerte e terremoti a Prato. Canale Telegram + dati aperti.">
-<meta name="twitter:image" content="https://www.emergenzeprato.it/og.png">
+<meta name="twitter:title" content="EmergenzeFirenze — allerta idro-meteo per Firenze">
+<meta name="twitter:description" content="Avvisi in tempo reale su fiumi, pioggia, allerte e terremoti a Firenze. Bot Telegram + dati aperti.">
+<meta name="twitter:image" content="https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Work+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -132,7 +131,6 @@
   .chanbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none;padding:12px 16px;border-radius:10px;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:opacity .1s}
   .chanbtn:hover{opacity:.9}.chanbtn.tg{background:#229ED9}.chanbtn.mast{background:#6364FF}.chanbtn:disabled{opacity:.6;cursor:default}
   .chanstatus{font-size:.84rem;color:var(--muted);min-height:1.05em}
-  .chansoon{color:var(--muted);font-size:.85rem;font-weight:600;font-family:"IBM Plex Mono",monospace}
   .howmini{margin-top:18px;font-size:.86rem;color:var(--muted);border-left:3px solid var(--yellow);padding-left:12px}
   .privacynote{margin-top:14px;font-size:.82rem;line-height:1.5;color:var(--muted);background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
   .privacynote strong{color:var(--ink)}
@@ -153,7 +151,7 @@
 
   /* STEPS */
   .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:s}
-  .step{position:relative;padding:18px 18px 18px 18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .step{position:relative;padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px}
   .step:before{counter-increment:s;content:counter(s);font-family:"Big Shoulders Display",sans-serif;
     font-weight:900;font-size:2.2rem;color:var(--yellow);-webkit-text-stroke:1.5px var(--ink);line-height:1}
   .step h3{font-size:1.2rem;text-transform:none;font-weight:700;margin:6px 0 4px}
@@ -174,12 +172,12 @@
 
 <header>
   <div class="wrap">
-    <span class="tag">Prato · allerta civica</span>
-    <h1>Emergenze<em>Prato</em></h1>
-    <p class="lead">Quando i fiumi della piana salgono, il margine per accorgersene è strettissimo.
-    Questo canale Telegram unisce dati <strong>osservati</strong> e <strong>previsionali</strong> in tempo reale,
+    <span class="tag">Firenze · allerta civica</span>
+    <h1>Emergenze<em>Firenze</em></h1>
+    <p class="lead">Quando Arno e torrenti fiorentini salgono, il margine per accorgersene è strettissimo.
+    Questo servizio unisce dati <strong>osservati</strong> e <strong>previsionali</strong> in tempo reale,
     e ti avvisa <strong>solo quando serve</strong> — con indicazioni concrete, non generiche.</p>
-    <a class="cta" href="https://t.me/+3ip1DgGs4OdkMGI8" target="_blank" rel="noopener">📣 Iscriviti al canale</a>
+    <a class="cta" href="https://t.me/protcivcomunefi_bot" target="_blank" rel="noopener">📣 Apri @protcivcomunefi_bot</a>
     <a class="cta ghost" href="#opendata">Dati aperti ↓</a>
   </div>
 </header>
@@ -202,13 +200,13 @@
   <div class="wrap">
     <div class="kicker">Ricevi gli avvisi</div>
     <h2>Un avviso, tanti modi per riceverlo</h2>
-    <p class="sub">EmergenzePrato produce l'allerta <strong>una volta sola</strong> e la manda su tutti i canali attivi. Scegli il tuo — o anche più d'uno. Nessuna app da installare.</p>
+    <p class="sub">EmergenzeFirenze produce l'allerta <strong>una volta sola</strong> e la manda su tutti i canali attivi. Scegli il tuo — o anche più d'uno. Nessuna app da installare.</p>
     <div class="chan">
       <div class="chancard">
         <div class="ic">📣</div>
-        <h3>Canale Telegram</h3>
-        <p>Gli avvisi in chat, sul telefono e sul PC. Il modo più immediato e completo.</p>
-        <a class="chanbtn tg" href="https://t.me/+3ip1DgGs4OdkMGI8" target="_blank" rel="noopener">Apri il canale</a>
+        <h3>Bot Telegram</h3>
+        <p>Gli avvisi in chat, sul telefono e sul PC tramite <strong>@protcivcomunefi_bot</strong>. Il modo più immediato e completo.</p>
+        <a class="chanbtn tg" href="https://t.me/protcivcomunefi_bot" target="_blank" rel="noopener">Apri su Telegram</a>
       </div>
       <div class="chancard">
         <div class="ic">🔔</div>
@@ -217,15 +215,9 @@
         <button class="chanbtn" id="push-btn">Attiva notifiche</button>
         <span class="chanstatus" id="push-status"></span>
       </div>
-      <div class="chancard">
-        <div class="ic">🐘</div>
-        <h3>Mastodon</h3>
-        <p>Le allerte più gravi sono pubblicate sul fediverso come post pubblici. Seguici per riceverle nella tua timeline.</p>
-        <a class="chanbtn mast" href="https://mastodon.uno/@emergenzeprato" target="_blank" rel="me noopener">Segui su Mastodon</a>
-      </div>
     </div>
     <p class="howmini"><strong>Come funziona, in breve:</strong> il sistema genera l'avviso una sola volta (fiume, soglia, cosa fare) e un "distributore" lo recapita su ogni canale attivo con un piccolo adattatore. Così aggiungere un canale non tocca il motore degli avvisi.</p>
-    <p class="privacynote">🔒 <strong>Privacy e responsabilità.</strong> L'iscrizione a qualunque canale è <strong>libera e volontaria, e avviene sotto la propria responsabilità</strong>. EmergenzePrato è un servizio civico informativo e <strong>non ufficiale</strong>, fornito "così com'è" e senza alcuna garanzia: in emergenza fa sempre fede la Protezione Civile. Per le <strong>notifiche del browser</strong> conserviamo solo l'indirizzo tecnico anonimo del dispositivo (nessun nome, email o dato personale), usato unicamente per inviarti gli avvisi; puoi disattivarle quando vuoi dalle impostazioni del browser. Per <strong>Telegram</strong> vale l'informativa privacy di Telegram. Le statistiche di visita sono anonime, senza cookie né profilazione. Non vendiamo né cediamo alcun dato a terzi.</p>
+    <p class="privacynote">🔒 <strong>Privacy e responsabilità.</strong> L'iscrizione a qualunque canale è <strong>libera e volontaria, e avviene sotto la propria responsabilità</strong>. EmergenzeFirenze è un servizio informativo a supporto della cittadinanza, fornito "così com'è": in emergenza fa sempre fede la Protezione Civile del Comune di Firenze (Sala Operativa H24: <strong>055 7890</strong>). Per le <strong>notifiche del browser</strong> conserviamo solo l'indirizzo tecnico anonimo del dispositivo (nessun nome, email o dato personale), usato unicamente per inviarti gli avvisi; puoi disattivarle quando vuoi dalle impostazioni del browser.</p>
   </div>
 </section>
 
@@ -233,7 +225,7 @@
   <div class="wrap">
     <div class="kicker">Mappa</div>
     <h2 style="font-size:clamp(1.7rem,4vw,2.4rem)">Ultimi rilievi sulla mappa</h2>
-    <p class="sub">Stazioni dei fiumi, pluviometri a monte del Bisenzio e terremoti recenti attorno a Prato.</p>
+    <p class="sub">Stazioni idrometriche di Arno, Sieve, Mugnone, Ema e Greve, pluviometri a monte e terremoti recenti attorno a Firenze.</p>
   </div>
   <div id="map"></div>
   <div class="wrap">
@@ -244,7 +236,7 @@
       <span><i style="background:#2f7fd1"></i> pluviometro</span>
       <span><i style="background:#f4c430"></i> terremoto</span>
     </div>
-    <p class="note" style="color:var(--muted);margin-top:10px">Posizioni delle stazioni indicative; terremoti con coordinate reali INGV. Fonte: open data EmergenzePrato.</p>
+    <p class="note" style="color:var(--muted);margin-top:10px">Posizioni delle stazioni indicative; terremoti con coordinate reali INGV. Fonte: open data EmergenzeFirenze. Nota: il torrente Terzolle non dispone attualmente di stazione idrometrica dedicata nel feed pubblico SIR.</p>
   </div>
 </section>
 
@@ -252,12 +244,12 @@
   <div class="wrap">
     <div class="kicker">Cosa fa</div>
     <h2>Avvisi azionabili, non bollettini</h2>
-    <p class="sub">Non "codice arancione sul Medio Valdarno", ma: quale fiume, quanto sta salendo, cosa fare adesso.</p>
+    <p class="sub">Non "codice arancione su Arno-Firenze", ma: quale fiume, quanto sta salendo, cosa fare adesso.</p>
     <div class="feats">
-      <div class="feat"><div class="ic">🌊</div><h3>Fiumi in tempo reale</h3><p>Livelli di Bisenzio e Ombrone stazione per stazione, da monte a valle, con il rateo di salita.</p></div>
-      <div class="feat"><div class="ic">🎯</div><h3>Soglie → azioni</h3><p>Sopra la guardia l'avviso ricorda i rischi concreti, es. i sottopassi che diventano trappole.</p></div>
+      <div class="feat"><div class="ic">🌊</div><h3>Fiumi in tempo reale</h3><p>Livelli di Arno, Sieve, Mugnone, Ema e Greve stazione per stazione, da monte a valle, con il rateo di salita.</p></div>
+      <div class="feat"><div class="ic">🎯</div><h3>Soglie → azioni</h3><p>Sopra la guardia l'avviso ricorda i rischi concreti: Lungarni, aree golenali, sottopassi e piani interrati.</p></div>
       <div class="feat"><div class="ic">🔕</div><h3>Zero spam</h3><p>In calma tace. Parla solo quando qualcosa supera soglia, sale in fretta o cambia stato.</p></div>
-      <div class="feat"><div class="ic">📋</div><h3>Bollettino giornaliero</h3><p>Ogni mattina un riepilogo di tutti i fiumi; la domenica la previsione della settimana.</p></div>
+      <div class="feat"><div class="ic">📋</div><h3>Bollettino giornaliero</h3><p>Ogni mattina un riepilogo di tutti i fiumi; la domenica la previsione della settimana LaMMA.</p></div>
     </div>
   </div>
 </section>
@@ -268,14 +260,14 @@
     <h2>8 fonti, una voce sola</h2>
     <p class="sub">Dati <span class="pill oss">osservato</span> (certi, poco anticipo) e <span class="pill prev">previsione</span> (più anticipo, più incerti) tenuti distinti e sempre etichettati con la loro ora.</p>
     <div class="src">
-      <a class="card" href="https://www.sir.toscana.it/monitoraggio/stazioni.php?type=idro" target="_blank" rel="noopener"><span class="em">🌊</span><div><b>SIR Toscana — Idrometria</b><br><small>Livelli dei fiumi, soglie e ratei</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
-      <a class="card" href="https://www.sir.toscana.it/monitoraggio/stazioni.php?type=pluvio" target="_blank" rel="noopener"><span class="em">🌧️</span><div><b>SIR Toscana — Pluviometri a monte</b><br><small>Pioggia nell'alta Val di Bisenzio</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
-      <a class="card" href="https://emergenze.comune.prato.it/mirror_emergenze/it/pagina2413.html" target="_blank" rel="noopener"><span class="em">🛡️</span><div><b>Protezione Civile Prato</b><br><small>Stato emergenze in corso</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
+      <a class="card" href="https://www.sir.toscana.it/monitoraggio/stazioni.php?type=idro" target="_blank" rel="noopener"><span class="em">🌊</span><div><b>SIR Toscana — Idrometria</b><br><small>Arno, Sieve, Mugnone, Ema, Greve</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
+      <a class="card" href="https://www.sir.toscana.it/monitoraggio/stazioni.php?type=pluvio" target="_blank" rel="noopener"><span class="em">🌧️</span><div><b>SIR Toscana — Pluviometri a monte</b><br><small>Mugello, Pratomagno, Chianti, Vaglia</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
+      <a class="card" href="https://protezionecivile.comune.fi.it/" target="_blank" rel="noopener"><span class="em">🛡️</span><div><b>Protezione Civile Firenze</b><br><small>Stato Sala Operativa Comunale</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
       <a class="card" href="https://terremoti.ingv.it/" target="_blank" rel="noopener"><span class="em">🌍</span><div><b>INGV — Terremoti</b><br><small>Sismi entro 30 km (M ≥ 2.0)</small> <span class="pill oss">osservato</span></div><span class="ext">↗</span></a>
-      <a class="card" href="https://allertameteo.app/" target="_blank" rel="noopener"><span class="em">🚨</span><div><b>DPC — Allerta meteo</b><br><small>Codice colore oggi/domani</small> <span class="pill all">allerta</span></div><span class="ext">↗</span></a>
+      <a class="card" href="https://allertameteo.app/" target="_blank" rel="noopener"><span class="em">🚨</span><div><b>DPC — Allerta meteo</b><br><small>Codice colore oggi/domani Firenze</small> <span class="pill all">allerta</span></div><span class="ext">↗</span></a>
       <a class="card" href="https://open-meteo.com/" target="_blank" rel="noopener"><span class="em">⛈️</span><div><b>Open-Meteo</b><br><small>Pioggia prevista oraria</small> <span class="pill prev">previsione</span></div><span class="ext">↗</span></a>
       <a class="card" href="https://open-meteo.com/en/docs/flood-api" target="_blank" rel="noopener"><span class="em">📈</span><div><b>Open-Meteo Flood (GloFAS)</b><br><small>Portata fluviale prevista</small> <span class="pill prev">previsione</span></div><span class="ext">↗</span></a>
-      <a class="card" href="https://www.lamma.toscana.it/meteo/meteo-prato" target="_blank" rel="noopener"><span class="em">🗓️</span><div><b>LaMMA Toscana</b><br><small>Previsione a 5 giorni</small> <span class="pill prev">previsione</span></div><span class="ext">↗</span></a>
+      <a class="card" href="https://www.lamma.toscana.it/meteo/meteo-firenze" target="_blank" rel="noopener"><span class="em">🗓️</span><div><b>LaMMA Toscana</b><br><small>Previsione a 5 giorni Firenze</small> <span class="pill prev">previsione</span></div><span class="ext">↗</span></a>
     </div>
   </div>
 </section>
@@ -284,12 +276,12 @@
   <div class="wrap">
     <div class="kicker">Come funziona</div>
     <h2>Automatico, in cloud, h24</h2>
-    <p class="sub">Nessun hardware acceso: tutto gira su funzioni schedulate, con dati pubblici e in tempo reale.</p>
+    <p class="sub">Nessun hardware acceso: tutto gira su funzioni schedulate su Supabase e frontend statico su Vercel.</p>
     <div class="steps">
       <div class="step"><h3>Legge</h3><p>Ogni 5 minuti interroga le fonti pubbliche di livelli, pioggia, allerte e sismi.</p></div>
       <div class="step"><h3>Valuta</h3><p>Confronta con le soglie, calcola la velocità di salita e lo stato rispetto al controllo precedente.</p></div>
       <div class="step"><h3>Archivia</h3><p>Salva ogni dato (serie storica aperta) prima di decidere se c'è qualcosa da dire.</p></div>
-      <div class="step"><h3>Avvisa</h3><p>Solo se qualcosa cambia davvero, pubblica sul canale Telegram l'avviso azionabile.</p></div>
+      <div class="step"><h3>Avvisa</h3><p>Solo se qualcosa cambia davvero, pubblica su Telegram e notifiche browser l'avviso azionabile.</p></div>
     </div>
   </div>
 </section>
@@ -301,14 +293,14 @@
     <p class="sub">Tutta la serie storica raccolta è pubblica, senza chiavi, in JSON e CSV. Riusala per mappe, analisi, ricerca.</p>
     <div class="endpoint">
       <span class="m">GET</span>
-      <span class="u">https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata</span>
+      <span class="u">https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata</span>
     </div>
     <div class="odbox">
-      <div class="odrow"><code>em_letture</code><span style="color:#9c9484;flex:1;min-width:140px">Livelli fiumi SIR nel tempo</span><a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_letture" target="_blank" rel="noopener">JSON</a> <a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_letture&format=csv" target="_blank" rel="noopener">CSV</a></div>
-      <div class="odrow"><code>em_pluvio</code><span style="color:#9c9484;flex:1;min-width:140px">Pioggia a monte del Bisenzio</span><a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_pluvio" target="_blank" rel="noopener">JSON</a> <a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_pluvio&format=csv" target="_blank" rel="noopener">CSV</a></div>
-      <div class="odrow"><code>em_sismi</code><span style="color:#9c9484;flex:1;min-width:140px">Terremoti entro 30 km</span><a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_sismi" target="_blank" rel="noopener">JSON</a> <a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_sismi&format=csv" target="_blank" rel="noopener">CSV</a></div>
-      <div class="odrow"><code>em_allerta_dpc</code><span style="color:#9c9484;flex:1;min-width:140px">Allerta colore DPC</span><a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_allerta_dpc" target="_blank" rel="noopener">JSON</a> <a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata?dataset=em_allerta_dpc&format=csv" target="_blank" rel="noopener">CSV</a></div>
-      <div class="odrow"><code>…</code><span style="color:#9c9484;flex:1;min-width:140px">Catalogo completo e meteo/flood/lamma</span><a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata" target="_blank" rel="noopener">vedi indice →</a></div>
+      <div class="odrow"><code>em_letture</code><span style="color:#9c9484;flex:1;min-width:140px">Livelli fiumi SIR nel tempo</span><a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_letture" target="_blank" rel="noopener">JSON</a> <a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_letture&format=csv" target="_blank" rel="noopener">CSV</a></div>
+      <div class="odrow"><code>em_pluvio</code><span style="color:#9c9484;flex:1;min-width:140px">Pioggia nei bacini a monte di Firenze</span><a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_pluvio" target="_blank" rel="noopener">JSON</a> <a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_pluvio&format=csv" target="_blank" rel="noopener">CSV</a></div>
+      <div class="odrow"><code>em_sismi</code><span style="color:#9c9484;flex:1;min-width:140px">Terremoti entro 30 km</span><a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_sismi" target="_blank" rel="noopener">JSON</a> <a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_sismi&format=csv" target="_blank" rel="noopener">CSV</a></div>
+      <div class="odrow"><code>em_allerta_dpc</code><span style="color:#9c9484;flex:1;min-width:140px">Allerta colore DPC</span><a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_allerta_dpc" target="_blank" rel="noopener">JSON</a> <a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata?dataset=em_allerta_dpc&format=csv" target="_blank" rel="noopener">CSV</a></div>
+      <div class="odrow"><code>…</code><span style="color:#9c9484;flex:1;min-width:140px">Catalogo completo e meteo/flood/lamma</span><a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata" target="_blank" rel="noopener">vedi indice →</a></div>
     </div>
     <p class="note">Parametri: <span class="mono">?dataset=&lt;nome&gt;&amp;format=json|csv&amp;limit=1-5000</span>.
     Dati aggregati da fonti pubbliche (SIR, INGV, DPC, Open-Meteo, LaMMA); ogni fonte mantiene la propria licenza. Uso civico/indicativo.</p>
@@ -319,9 +311,9 @@
   <div class="wrap">
     <span class="big">⚠️</span>
     <div>
-      <p>Dati acquisiti in tempo reale e <strong>non validati</strong>: strumento informativo in più, non ufficiale.
-      In emergenza fa sempre fede la <strong>Protezione Civile</strong> (IT-Alert, Comune di Prato, CFR Toscana).</p>
-      <p style="margin-top:12px">👉 <a href="https://emergenze.comune.prato.it/mirror_emergenze/it/pagina2413.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:underline">In caso di emergenza consulta la pagina Emergenze della Protezione Civile di Prato →</a></p>
+      <p>Dati acquisiti in tempo reale e <strong>non validati</strong>: strumento informativo in più.
+      In emergenza fa sempre fede la <strong>Protezione Civile</strong> (IT-Alert, Comune di Firenze — Sala Operativa H24: <strong>055 7890</strong>, CFR Toscana).</p>
+      <p style="margin-top:12px">👉 <a href="https://protezionecivile.comune.fi.it/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:underline">In caso di emergenza consulta il portale della Protezione Civile del Comune di Firenze →</a></p>
     </div>
   </div>
 </section>
@@ -329,19 +321,18 @@
 <footer>
   <div class="wrap">
     <div>
-      <a href="https://t.me/+3ip1DgGs4OdkMGI8" target="_blank" rel="noopener">Canale Telegram</a> ·
-      <a href="https://www.facebook.com/emergenzeprato" target="_blank" rel="noopener">Facebook</a> ·
-      <a href="https://mastodon.uno/@emergenzeprato" target="_blank" rel="me noopener">Mastodon</a> ·
-      <a href="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata" target="_blank" rel="noopener">Open data</a>
+      <a href="https://t.me/protcivcomunefi_bot" target="_blank" rel="noopener">Bot Telegram</a> ·
+      <a href="https://protezionecivile.comune.fi.it/" target="_blank" rel="noopener">Protezione Civile Firenze</a> ·
+      <a href="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata" target="_blank" rel="noopener">Open data</a>
     </div>
-    <div class="sig">progetto civico di Matteo Tempestini · @iltempe</div>
+    <div class="sig">EmergenzeFirenze · protezionecivilefi</div>
   </div>
 </footer>
 
 <!-- Stato live: legge l'open data (CORS) e riempie il pannello in alto -->
 <script>
 (function(){
-  const OD="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata";
+  const OD="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata";
   const grid=document.getElementById('live-grid');
   const upd=document.getElementById('live-updated');
   const get=async(ds,limit=1)=>{try{const r=await fetch(`${OD}?dataset=${ds}&limit=${limit}`);const j=await r.json();return j.dati||[];}catch(e){return[];}};
@@ -349,22 +340,20 @@
   const col={verde:'#2e9e5b',green:'#2e9e5b',giallo:'#f4c430',arancione:'#e8912a',rosso:'#e5342b'};
   const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
   const tile=(ic,label,value,time,dot)=>`<div class="tile"><span class="tl">${ic} ${label}</span><span class="tv">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${value}</span><span class="tt">${time?(/\bfa\b|adesso/.test(time)?'agg. '+time:time):''}</span></div>`;
-  const MAXAGE=5*3600; // mostra solo update delle ultime 5 ore (salvo allerte attive)
+  const MAXAGE=5*3600;
   const fresh=iso=>{const t=new Date(iso).getTime();return !isNaN(t)&&(Date.now()-t)/1000<=MAXAGE;};
   async function load(){
     const [stato,pluvio,dpc,sismi,meteo,flood,pc,lamma]=await Promise.all([
-      get('em_stato',10),get('em_pluvio',6),get('em_allerta_dpc',1),get('em_sismi',1),get('em_meteo',1),get('em_flood',1),get('em_pc_stato',1),get('em_lamma',1)]);
-    // Banner bollettino Protezione Civile (solo se allerta attiva)
+      get('em_stato',20),get('em_pluvio',10),get('em_allerta_dpc',1),get('em_sismi',1),get('em_meteo',1),get('em_flood',1),get('em_pc_stato',1),get('em_lamma',1)]);
     const pcb=document.getElementById('pc-banner');
     if(pcb){const cc=(pc[0]?.colore||'').toLowerCase();
       if(pc.length&&cc!=='green'){
         const bg={yellow:'#f6e08a',orange:'#f3c38f',red:'#f2aaa2'}[cc]||'#f6e08a';
         const em={yellow:'🟡',orange:'🟠',red:'🔴'}[cc]||'🟡';
         pcb.style.background=bg; pcb.style.display='block';
-        pcb.innerHTML=`<span class="pch">${em} Protezione Civile Prato — bollettino in corso</span>${(pc[0].testo||'').replace(/</g,'&lt;')} &nbsp;<a href="https://emergenze.comune.prato.it/mirror_emergenze/it/pagina2413.html" target="_blank" rel="noopener">pagina ufficiale ↗</a>`;
+        pcb.innerHTML=`<span class="pch">${em} Protezione Civile Firenze — bollettino in corso</span>${(pc[0].testo||'').replace(/</g,'&lt;')} &nbsp;<a href="https://protezionecivile.comune.fi.it/" target="_blank" rel="noopener">pagina ufficiale ↗</a>`;
       } else { pcb.style.display='none'; }
     }
-    // Criticità DPC (dettagli per la zona di Prato) se allerta attiva
     const dcrit=document.getElementById('dpc-crit');
     if(dcrit){
       const o=(dpc[0]?.colore_oggi||'').toLowerCase(), dm=(dpc[0]?.colore_domani||'').toLowerCase();
@@ -374,7 +363,7 @@
         let tipi=pick(det.oggi), giorno='oggi';
         if(!tipi.length){tipi=pick(det.domani); giorno='domani';}
         const pdf=(det.info||{}).link_pdf;
-        let h=`<b>🚨 Criticità DPC (${giorno}) — zona Bisenzio e Ombrone Pt</b>`;
+        let h=`<b>🚨 Criticità DPC (${giorno}) — zona Arno-Firenze</b>`;
         h+= tipi.length ? tipi.map(x=>`<div class="cr">• <strong>${x[0]}</strong>: ${String(x[1]).replace(/</g,'&lt;')}</div>`).join('') : '<div class="cr">Vedi codice colore oggi/domani qui sopra.</div>';
         if(pdf) h+=`<div class="cr" style="margin-top:6px"><a href="${pdf}" target="_blank" rel="noopener">📄 Bollettino di criticità DPC (fonte ufficiale) ↗</a></div>`;
         dcrit.innerHTML=h; dcrit.style.display='block';
@@ -386,9 +375,9 @@
     if(pluvio.length&&fresh(pluvio[0].inserito_il)){const mx=Math.max(...pluvio.map(p=>p.max_mm||0));T.push(tile('🌧️','Pioggia a monte',mx.toFixed(1)+' mm',rel(pluvio[0].inserito_il),mx>=40?col.arancione:col.verde));}
     if(dpc.length){const o=(dpc[0].colore_oggi||'').toLowerCase(),dm=(dpc[0].colore_domani||'').toLowerCase();const rk={verde:0,giallo:1,arancione:2,rosso:3};const w=(rk[dm]??0)>(rk[o]??0)?dm:o;
       if(fresh(dpc[0].inserito_il)||w!=='verde'){const val=o===dm?cap(o):`oggi ${cap(o)} · domani ${cap(dm)}`;T.push(tile('🚨','Allerta DPC',val,fresh(dpc[0].inserito_il)?rel(dpc[0].inserito_il):'in corso',col[w]||'#999'));}}
-    if(sismi.length&&fresh(sismi[0].ts)){const s=sismi[0];const d=new Date(s.ts);const dt=isNaN(d.getTime())?'':d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});T.push(tile('🌍','Ultimo sisma','M'+s.mag+' · '+String(s.luogo||'').split(' ').slice(-2).join(' '),rel(s.ts)));}
+    if(sismi.length&&fresh(sismi[0].ts)){const s=sismi[0];T.push(tile('🌍','Ultimo sisma','M'+s.mag+' · '+String(s.luogo||'').split(' ').slice(-2).join(' '),rel(s.ts)));}
     if(meteo.length&&fresh(meteo[0].inserito_il)){T.push(tile('⛈️','Pioggia 12h',(meteo[0].pioggia_12h_mm??0)+' mm',rel(meteo[0].inserito_il)));}
-    if(flood.length&&fresh(flood[0].inserito_il)){T.push(tile('📈','Portata fiume',(flood[0].discharge_oggi??0)+' m³/s',rel(flood[0].inserito_il)));}
+    if(flood.length&&fresh(flood[0].inserito_il)){T.push(tile('📈','Portata Arno',(flood[0].discharge_oggi??0)+' m³/s',rel(flood[0].inserito_il)));}
     if(pc.length){const c=(pc[0].colore||'').toLowerCase();if(fresh(pc[0].aggiornato_il)||c!=='green'){const lab={green:'Normalità',yellow:'Allerta Gialla',orange:'Allerta Arancione',red:'Allerta Rossa'};const dc={green:col.verde,yellow:col.giallo,orange:col.arancione,red:col.rosso};T.push(tile('🛡️','Prot. Civile',lab[c]||cap(c),fresh(pc[0].aggiornato_il)?rel(pc[0].aggiornato_il):'in corso',dc[c]||col.verde));}}
     if(lamma.length&&fresh(lamma[0].inserito_il)){T.push(tile('🗓️','Previsione','5 giorni',rel(lamma[0].inserito_il)));}
     grid.innerHTML=T.join('')||'<div class="tile skel">nessun aggiornamento nelle ultime 5 ore</div>';
@@ -403,16 +392,39 @@
 <script>
 (function(){
   if(typeof L==='undefined'||!document.getElementById('map'))return;
-  const OD="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/opendata";
+  const OD="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/opendata";
   const get=async(ds,limit=1)=>{try{const r=await fetch(`${OD}?dataset=${ds}&limit=${limit}`);return (await r.json()).dati||[];}catch(e){return[];}};
-  // Posizioni note (indicative) delle stazioni SIR del bacino pratese
+  // Posizioni indicative delle stazioni SIR dei bacini fiorentini
   const STAZ={
-    'TOS01004779':[44.047,11.160],'TOS01004782':[43.883,11.097],'TOS01004791':[43.826,11.133],'TOS01004875':[43.816,11.048],'TOS15004865':[43.829,11.060],
-    'TOS01001161':[44.078,11.098],'TOS01001171':[44.046,11.150],'TOS01001151':[44.001,11.083],'TOS30290100':[44.083,11.175],'TOS01001273':[43.930,11.070],'TOS11000503':[43.960,11.122]
+    // Idrometri
+    'TOS01004591':[43.658,11.454], // Arno - Incisa Valle
+    'TOS01004659':[43.776,11.404], // Arno - Nave di Rosano
+    'TOS01004679':[43.767,11.255], // Arno - Firenze Uffizi
+    'TOS01004811':[43.781,11.102], // Arno - Ponte a Signa
+    'TOS01004901':[43.733,11.019], // Arno - Montelupo
+    'TOS01004611':[43.978,11.278], // Sieve - Bilancino
+    'TOS01004621':[43.963,11.320], // Sieve - S. Piero a Sieve
+    'TOS01004625':[43.891,11.524], // Sieve - Dicomano
+    'TOS01004641':[43.786,11.448], // Sieve - Fornacina
+    'TOS01004702':[43.786,11.224], // Mugnone - Ponte alle Mosse
+    'TOS01004725':[43.655,11.318], // Ema - Strada in Chianti
+    'TOS19000704':[43.704,11.278], // Ema - Grassina
+    'TOS03004729':[43.732,11.280], // Ema - Ponte a Niccheri
+    'TOS01004705':[43.586,11.315], // Greve - Greve in Chianti
+    'TOS01004723':[43.700,11.226], // Greve - Tavarnuzze
+    'TOS01004731':[43.758,11.196], // Greve - Ponte di Scandicci
+    // Pluviometri
+    'TOS01000901':[43.732,11.559], // Vallombrosa
+    'TOS01001041':[43.787,11.584], // Consuma
+    'TOS01000999':[43.956,11.385], // Borgo S. Lorenzo
+    'TOS01001029':[43.891,11.528], // Dicomano
+    'TOS01000926':[44.014,11.223], // Le Croci (Barberino)
+    'TOS01000941':[43.908,11.280], // Vaglia
+    'TOS11000073':[43.586,11.317], // Greve in Chianti
+    'TOS01001096':[43.816,11.201]  // Firenze Università
   };
-  const map=L.map('map',{scrollWheelZoom:false}).setView([43.93,11.10],11);
+  const map=L.map('map',{scrollWheelZoom:false}).setView([43.77,11.25],10);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
-  // Radar pioggia (RainViewer) — overlay animato
   const radarCtl=L.control({position:'bottomleft'});
   radarCtl.onAdd=function(){const d=L.DomUtil.create('div');d.style.cssText='background:rgba(23,20,15,.78);color:#f7f3ea;font:600 11px/1.3 "IBM Plex Mono",monospace;padding:5px 9px;border-radius:7px';d.id='radar-lab';d.textContent='🌧️ radar…';return d;};
   radarCtl.addTo(map);
@@ -420,7 +432,7 @@
     const host=api.host, fr=[...(api.radar&&api.radar.past||[])];
     const lab=document.getElementById('radar-lab');
     if(!fr.length){if(lab)lab.textContent='🌧️ radar n/d';return;}
-    const f=fr[fr.length-1]; // ultimo frame osservato
+    const f=fr[fr.length-1];
     L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0.55,tileSize:256,zIndex:5,maxNativeZoom:8,minZoom:4,maxZoom:18,attribution:'&copy; RainViewer'}).addTo(map);
     const t=new Date(f.time*1000);
     if(lab)lab.textContent='🌧️ radar '+t.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
@@ -428,12 +440,12 @@
   const pts=[];
   const mk=(ll,color,radius,popup)=>{L.circleMarker(ll,{radius,color:'#fff',weight:1.5,fillColor:color,fillOpacity:.9}).addTo(map).bindPopup(popup);pts.push(ll);};
   (async function(){
-    const [stato,pluvio,sismi]=await Promise.all([get('em_stato',12),get('em_pluvio',6),get('em_sismi',15)]);
+    const [stato,pluvio,sismi]=await Promise.all([get('em_stato',20),get('em_pluvio',10),get('em_sismi',15)]);
     const stCol={calma:'#2e9e5b',soglia1:'#e8912a',soglia2:'#e5342b'};
-    stato.forEach(s=>{const c=STAZ[s.codice];if(!c)return;const lv=s.ultimo_livello;mk(c,stCol[s.ultimo_stato]||'#2e9e5b',8,`🌊 <b>${s.nome}</b><br>Livello ${lv!=null?Number(lv).toFixed(2)+' m':'n.d.'} · ${s.ultimo_stato||''}`);});
+    stato.forEach(s=>{const c=STAZ[s.codice];if(!c)return;const lv=s.ultimo_livello;mk(c,stCol[s.ultimo_stato]||'#2e9e5b',8,`🌊 <b>${s.fiume} — ${s.nome}</b><br>Livello ${lv!=null?Number(lv).toFixed(2)+' m':'n.d.'} · ${s.ultimo_stato||''}`);});
     pluvio.forEach(p=>{const c=STAZ[p.codice];if(!c)return;const mm=p.max_mm||0;const col=mm>=40?'#e5342b':mm>=20?'#e8912a':mm>=5?'#2f7fd1':'#8bb8e8';mk(c,col,7,`🌧️ <b>${p.nome}</b><br>${Number(mm).toFixed(1)} mm · quota ${p.quota_m||'?'} m`);});
-    sismi.forEach(s=>{if(s.lat==null||s.lon==null)return;const mg=s.mag||0;const col=mg>=4?'#e5342b':mg>=3?'#e8912a':'#f4c430';const d=new Date(s.ts);const dt=isNaN(d.getTime())?'':d.toLocaleDateString('it-IT');mk([s.lat,s.lon],col,4+mg*1.5,`🌍 <b>M ${s.mag}</b> · ${String(s.luogo||'')}<br>${dt} · ${s.distanza_km} km da Prato`);});
-    if(pts.length){try{map.fitBounds(pts,{padding:[30,30],maxZoom:12});}catch(e){}}
+    sismi.forEach(s=>{if(s.lat==null||s.lon==null)return;const mg=s.mag||0;const col=mg>=4?'#e5342b':mg>=3?'#e8912a':'#f4c430';const d=new Date(s.ts);const dt=isNaN(d.getTime())?'':d.toLocaleDateString('it-IT');mk([s.lat,s.lon],col,4+mg*1.5,`🌍 <b>M ${s.mag}</b> · ${String(s.luogo||'')}<br>${dt} · ${s.distanza_km} km da Firenze`);});
+    if(pts.length){try{map.fitBounds(pts,{padding:[30,30],maxZoom:11});}catch(e){}}
   })();
 })();
 </script>
@@ -441,7 +453,7 @@
 <!-- PWA + Web Push: service worker e iscrizione notifiche -->
 <script>
 (function(){
-  const SUB="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/subscribe";
+  const SUB="https://qsmweajcqpqpzknwwurj.supabase.co/functions/v1/subscribe";
   const btn=document.getElementById('push-btn');
   const status=document.getElementById('push-status');
   if(!btn) return;
@@ -471,9 +483,6 @@
   });
 })();
 </script>
-
-<!-- Analytics: GoatCounter (privacy-friendly, senza cookie) -->
-<script data-goatcounter="https://emergenzeprato.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 </body>
 </html>

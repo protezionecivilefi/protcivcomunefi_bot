@@ -15,7 +15,7 @@ export interface Alert {
   /** id univoco e stabile per questo evento → idempotenza/dedup di distribuzione */
   id: string;
   severity: Severity;
-  /** sorgente logica: sir, pc, sismi, dpc, meteo, flood, pluvio, bollettino, lamma */
+  /** sorgente logica: sir_idro, pc_firenze, ingv, dpc_allerta, meteo, flood, sir_pluvio, bollettino, lamma */
   source: string;
 
   // Contesto idro (opzionale: non tutte le fonti lo hanno)
@@ -53,7 +53,9 @@ export function makeAlert(a: Omit<Alert, "ts_emitted"> & { ts_emitted?: string }
   return { ts_emitted: new Date().toISOString(), ...a };
 }
 
-export const DISCLAIMER_PLAIN =
-  "Dati in tempo reale e non validati. Uso indicativo: in emergenza segui sempre la Protezione Civile — pagina Emergenze PC Prato: https://emergenze.comune.prato.it/mirror_emergenze/it/pagina2413.html";
+export const PC_FIRENZE_URL = "https://protezionecivile.comune.fi.it/";
 
-export const SITO = "https://www.emergenzeprato.it/";
+export const DISCLAIMER_PLAIN =
+  "Dati in tempo reale e non validati. Uso indicativo: in emergenza segui sempre la Protezione Civile del Comune di Firenze (Sala Operativa H24: 055 7890): https://protezionecivile.comune.fi.it/";
+
+export const SITO = "https://protcivcomunefi-bot-prot-civ-comune-fi.vercel.app/";

@@ -1,8 +1,8 @@
 // channels/webpush.ts — Web Push standard (VAPID).
 // Legge le subscription da Supabase (push_subscriptions) e invia a tutti gli endpoint,
 // rimuovendo quelli scaduti (404/410). Le chiavi VAPID stanno in em_config:
-//   vapid_keys  = JSON esportato da @negrel/webpush (publicKey/privateKey JWK)
-//   vapid_subject = "mailto:..." o "https://www.emergenzeprato.it/"
+//   vapid_keys    = JSON esportato da @negrel/webpush (publicKey/privateKey JWK)
+//   vapid_subject = "mailto:protezionecivile@comune.fi.it" o URL sito EmergenzeFirenze
 // L'import della libreria è DINAMICO: un problema qui non tocca il core/altri canali.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";

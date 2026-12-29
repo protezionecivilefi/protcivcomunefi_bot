@@ -11,7 +11,7 @@
 #
 set -euo pipefail
 
-PROJECT_REF="${SUPABASE_PROJECT_REF:-pfzfegfaagzeupopqaqj}"
+PROJECT_REF="${SUPABASE_PROJECT_REF:-qsmweajcqpqpzknwwurj}"
 FUNC="emergenze"
 cd "$(dirname "$0")/.."
 [ -f .env ] && { set -a; . ./.env; set +a; }
@@ -23,7 +23,6 @@ fi
 DIR="supabase/functions/${FUNC}"
 [ -f "$DIR/index.ts" ] || { echo "✗ Non trovo $DIR/index.ts" >&2; exit 1; }
 
-# Costruisce un -F file=@... per ogni .ts, con filename = path relativo alla funzione.
 FILE_ARGS=()
 while IFS= read -r f; do
   rel="${f#"$DIR"/}"

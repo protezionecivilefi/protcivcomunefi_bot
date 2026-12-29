@@ -1,7 +1,7 @@
 {
-  "name": "EmergenzePrato",
-  "short_name": "EmergenzePrato",
-  "description": "Allerta idro-meteo e rischi per Prato, in tempo reale.",
+  "name": "EmergenzeFirenze",
+  "short_name": "EmergenzeFI",
+  "description": "Allerta idro-meteo e rischi per Firenze, in tempo reale.",
   "lang": "it",
   "start_url": "/",
   "scope": "/",
