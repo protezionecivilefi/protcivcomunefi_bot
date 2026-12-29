@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     return jsonResp({
       servizio: "EmergenzeFirenze — Open Data",
       descrizione: "Dati idro-meteo, sismici e di allerta per Firenze, aggregati da fonti pubbliche.",
-      bot_telegram: "https://t.me/protcivcomunefi_bot",
+      canale_telegram: "https://t.me/protcivcomunefi",
       licenza: LICENZA,
       parametri: { dataset: "nome tabella", format: "json|csv", limit: "1-5000 (default 1000)" },
       dataset: Object.entries(DATASETS).map(([k, v]) => ({
